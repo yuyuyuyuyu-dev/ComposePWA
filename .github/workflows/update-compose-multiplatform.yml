@@ -17,6 +17,6 @@ jobs:
       app-client-id: ${{ vars.PR_BOT_CLIENT_ID }}
       auto-merge: squash
       auto-merge-update-types: minor,patch
-      project-directory-to-update: example
+      project-directories-to-update: example
     secrets:
       app-private-key: ${{ secrets.PR_BOT_PRIVATE_KEY }}
