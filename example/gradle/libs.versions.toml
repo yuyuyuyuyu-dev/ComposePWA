@@ -1,11 +1,11 @@
 [versions]
 androidx-lifecycle = "2.11.0"
-composeMultiplatform = "1.12.2"
+composeMultiplatform = "1.13.0"
 composePwa = "0.7.0"
 junit = "4.13.2"
 kotlin = "2.4.21"
-kotlin-wrappers = "2026.11.4"
-material3 = "1.12.0-alpha03"
+kotlin-wrappers = "2026.11.5"
+material3 = "1.13.0"
 
 [libraries]
 kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
