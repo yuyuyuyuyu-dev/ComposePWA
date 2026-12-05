@@ -16,11 +16,12 @@ internal enum class WebTarget(
     Js("js", "workbox-config-for-js"),
     ;
 
-    val workboxConfigFileName: String = "$workboxConfigBaseName.cjs"
     val oldWorkboxConfigFileName: String = "$workboxConfigBaseName.js"
+    val generatedWorkboxConfigFileName: String = "$workboxConfigBaseName.cjs"
 
     val targetSourceSetName: String = "${targetName}Main"
     val initTaskName: String = "initComposePwaFor$name"
+    val initWorkboxConfigTaskName: String = "initWorkboxConfigFor$name"
     val buildAsPwaTaskName: String = "build${name}AsPwa"
     val browserDistributionTaskName: String = "${targetName}BrowserDistribution"
 
