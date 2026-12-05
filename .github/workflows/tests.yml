@@ -110,7 +110,7 @@ jobs:
           test ! -e workbox-config.cjs || { echo '::error::a default config was created next to the old one'; exit 1; }
 
   compatibility-distribution:
-    name: compatibility distribution
+    name: compatibility distribution (precached apps)
     runs-on: ubuntu-latest
     permissions:
       contents: read
