@@ -16,11 +16,11 @@ jobs:
           - target-name: "Wasm"
             gradle-task: "wasmJsBrowserDistribution"
             build-dir: "wasmJs"
-            config-file: "workbox-config-for-wasm.cjs"
+            config-file: "workbox-config.cjs"
           - target-name: "JS"
             gradle-task: "jsBrowserDistribution"
             build-dir: "js"
-            config-file: "workbox-config-for-js.cjs"
+            config-file: "workbox-config.cjs"
 
     steps:
       - name: Clone Repository
@@ -231,7 +231,7 @@ jobs:
 
       - name: Generate ComposePWA outputs
         working-directory: test-projects/web-app
-        run: ../../gradlew initComposePwaForWasm initComposePwaForJs
+        run: ../../gradlew initComposePwaForWasm initComposePwaForJs initWorkboxConfigForWasm initWorkboxConfigForJs
 
       # One side of the fight: the plugin must not rewrite a formatter-clean file that
       # already has the tags — it has to recognize them in the formatter's shape, not
@@ -252,16 +252,14 @@ jobs:
             test-projects/web-app/src/webMain/resources/index.html \
             test-projects/web-app/src/webMain/resources/manifest.json \
             test-projects/web-app/src/webMain/resources/registerServiceWorker.js \
-            test-projects/web-app/workbox-config-for-wasm.cjs \
-            test-projects/web-app/workbox-config-for-js.cjs
+            test-projects/web-app/workbox-config.cjs
 
       - name: Verify the generated assets do not fight ESLint
         run: |
           npm run eslint -- --no-ignore \
             test-projects/web-app/src/webMain/resources/manifest.json \
             test-projects/web-app/src/webMain/resources/registerServiceWorker.js \
-            test-projects/web-app/workbox-config-for-wasm.cjs \
-            test-projects/web-app/workbox-config-for-js.cjs
+            test-projects/web-app/workbox-config.cjs
 
       - name: Verify the generated index.html does not fight HTMLHint
         run: npm run htmlhint -- test-projects/web-app/src/webMain/resources/index.html

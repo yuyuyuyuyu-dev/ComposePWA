@@ -16,7 +16,7 @@ module.exports = [
 		},
 	},
 	{
-		files: ["**/workbox-config-*.cjs"],
+		files: ["**/workbox-config.cjs"],
 		languageOptions: {
 			sourceType: "commonjs",
 			globals: { ...globals.node },

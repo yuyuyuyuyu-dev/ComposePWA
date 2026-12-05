@@ -27,8 +27,7 @@ When you run the `wasmJsBrowserDistribution`, `jsBrowserDistribution`, or `compo
 Before the build, it automatically creates the required but missing resource files and config file, and adds the necessary tags to your `index.html`.
 After the build, it creates the service worker.
 The resource files are `manifest.json`, `registerServiceWorker.js`, and `icons/*`, and they are created next to your `index.html`.
-The config file is `workbox-config-for-wasm.cjs`, `workbox-config-for-js.cjs`, or `workbox-config-for-compatibility.cjs`, and it is created directly in the project directory.
-The config file is passed as is to the `workbox-cli generateSW` command.
+The config file is `workbox-config.cjs`, and it is created directly in the project directory.
 The service worker has to be recreated on every build, so it is generated directly in the build output directory.
 
 ## How to use
@@ -83,7 +82,7 @@ Your PWA will be generated in `webApp/build/dist/wasmJs/productionExecutable`, `
 
 You can edit the following files to customize your PWA:
 
-- `workbox-config-for-wasm.cjs` / `workbox-config-for-js.cjs` / `workbox-config-for-compatibility.cjs`
+- `workbox-config.cjs`
 - `manifest.json` (next to your `index.html` by default)
 - `icons/*` (next to your `index.html` by default)
 

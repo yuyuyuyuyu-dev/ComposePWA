@@ -94,20 +94,20 @@ jobs:
           cp test-projects/web-app/index.html test-projects/web-app/src/webMain/resources/index.html
           echo '// edited config' > test-projects/web-app/${{ matrix.config-base-name }}.js
 
-      - name: Build expecting the rename message
+      - name: Build expecting the move message
         working-directory: test-projects/web-app
         run: |
           if ../../gradlew ${{ matrix.gradle-task }} > build-output.log 2>&1; then
             echo '::error::the build unexpectedly succeeded with the old config'
             exit 1
           fi
-          grep -qF 'Rename ${{ matrix.config-base-name }}.js to ${{ matrix.config-base-name }}.cjs' build-output.log || { echo '::error::the rename message is missing'; tail -50 build-output.log; exit 1; }
+          grep -qF 'Move your settings from ${{ matrix.config-base-name }}.js into workbox-config.cjs' build-output.log || { echo '::error::the move message is missing'; tail -50 build-output.log; exit 1; }
 
       - name: Assert the old config was left alone and no new one was created
         working-directory: test-projects/web-app
         run: |
           grep -q 'edited config' ${{ matrix.config-base-name }}.js || { echo '::error::the old config was changed'; exit 1; }
-          test ! -e ${{ matrix.config-base-name }}.cjs || { echo '::error::a default config was created next to the old one'; exit 1; }
+          test ! -e workbox-config.cjs || { echo '::error::a default config was created next to the old one'; exit 1; }
 
   compatibility-distribution:
     name: compatibility distribution
@@ -135,7 +135,7 @@ jobs:
       - name: Assert the service worker precaches both apps
         run: |
           dist=test-projects/web-app/build/dist/composeWebCompatibility/productionExecutable
-          test -f test-projects/web-app/workbox-config-for-compatibility.cjs || { echo '::error::workbox-config-for-compatibility.cjs Not Found'; exit 1; }
+          test -f test-projects/web-app/workbox-config.cjs || { echo '::error::workbox-config.cjs Not Found'; exit 1; }
           test -f "$dist/serviceWorker.js" || { echo '::error::serviceWorker.js Not Found'; exit 1; }
           for app in originWasmWeb-app.js originJsWeb-app.js; do
             grep -qF "\"$app\"" "$dist/serviceWorker.js" || { echo "::error::$app is not precached"; exit 1; }
@@ -171,9 +171,38 @@ jobs:
             echo '::error::the build failed'; tail -50 build-output.log; exit 1
           fi
 
-      - name: Assert ComposePWA did nothing for the skipped distribution
+      - name: Assert Compose skipped the distribution and nothing was built for it
         working-directory: test-projects/web-app
         run: |
           grep -qF '> Task :composeCompatibilityBrowserDistribution SKIPPED' build-output.log || { echo '::error::Compose did not skip the compatibility distribution'; exit 1; }
-          test ! -e workbox-config-for-compatibility.cjs || { echo '::error::workbox-config-for-compatibility.cjs was created'; exit 1; }
           test ! -e build/dist/composeWebCompatibility || { echo '::error::the compatibility output directory was created'; exit 1; }
+
+  workbox-config-placeholder:
+    name: changed workbox config placeholder
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Clone Repository
+        uses: actions/checkout@v7
+
+      - name: Set up the JDK and Gradle
+        uses: yuyuyuyuyu-dev/repo-config/.github/actions/setup-jdk-and-gradle@main
+        with:
+          compose-multiplatform: true
+
+      - name: Seed index.html and a config whose globDirectory was changed
+        run: |
+          mkdir -p test-projects/web-app/src/webMain/resources
+          cp test-projects/web-app/index.html test-projects/web-app/src/webMain/resources/index.html
+          sed 's#globDirectory: "set-by-composepwa"#globDirectory: "build/dist/wasmJs/productionExecutable/"#' plugin/src/main/resources/workbox-config.cjs > test-projects/web-app/workbox-config.cjs
+          grep -qF 'globDirectory: "build/dist/wasmJs/productionExecutable/"' test-projects/web-app/workbox-config.cjs || { echo '::error::globDirectory was not changed'; exit 1; }
+
+      - name: Build expecting the placeholder message
+        working-directory: test-projects/web-app
+        run: |
+          if ../../gradlew wasmJsBrowserDistribution > build-output.log 2>&1; then
+            echo '::error::the build unexpectedly succeeded with a changed globDirectory'
+            exit 1
+          fi
+          grep -qF 'In workbox-config.cjs, set globDirectory back to "set-by-composepwa".' build-output.log || { echo '::error::the placeholder message is missing'; tail -50 build-output.log; exit 1; }

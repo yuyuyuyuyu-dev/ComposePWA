@@ -4,6 +4,9 @@ import com.github.gradle.node.npm.task.NpmTask
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.api.Task
+import org.gradle.api.file.RegularFile
+import org.gradle.api.provider.Provider
+import org.gradle.api.tasks.TaskProvider
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 
 @Suppress("unused")
@@ -13,16 +16,24 @@ class ComposePwa : Plugin<Project> {
 
         WebTarget.entries.forEach { target ->
             registerInitComposePwaTask(project, target)
+            registerInitWorkboxConfigTask(
+                project = project,
+                taskName = target.initWorkboxConfigTaskName,
+                distributionTaskName = target.browserDistributionTaskName,
+                generatedWorkboxConfigFileName = target.generatedWorkboxConfigFileName,
+            ).configure { task ->
+                task.oldWorkboxConfigFileName.set(target.oldWorkboxConfigFileName)
+            }
             registerBuildAsPwaTask(
                 project = project,
                 taskName = target.buildAsPwaTaskName,
                 distributionTaskName = target.browserDistributionTaskName,
-                initTaskName = target.initTaskName,
-                workboxConfigFileName = target.workboxConfigFileName,
+                initWorkboxConfigTaskName = target.initWorkboxConfigTaskName,
+                generatedWorkboxConfigFileName = target.generatedWorkboxConfigFileName,
             )
 
             project.tasks.matching { it.name == target.browserDistributionTaskName }.configureEach { task ->
-                task.dependsOn(target.initTaskName)
+                task.dependsOn(target.initTaskName, target.initWorkboxConfigTaskName)
                 task.finalizedBy(target.buildAsPwaTaskName)
             }
         }
@@ -37,6 +48,9 @@ class ComposePwa : Plugin<Project> {
         // after the wasm one instead of coordinating concurrent writes.
         project.tasks.named(WebTarget.Js.initTaskName).configure { task ->
             task.mustRunAfter(WebTarget.Wasm.initTaskName)
+        }
+        project.tasks.named(WebTarget.Js.initWorkboxConfigTaskName).configure { task ->
+            task.mustRunAfter(WebTarget.Wasm.initWorkboxConfigTaskName)
         }
         project.tasks.named(WebTarget.Js.buildAsPwaTaskName).configure { task ->
             task.mustRunAfter(WebTarget.Wasm.buildAsPwaTaskName)
@@ -57,33 +71,60 @@ class ComposePwa : Plugin<Project> {
             task.candidateResourcesDirPaths.set(target.candidateResourcesDirPaths)
             task.ownResourcesDirPath.set(target.ownResourcesDirPath)
             task.siblingResourcesDirPath.set(target.sibling.ownResourcesDirPath)
-            task.workboxConfigFileName.set(target.workboxConfigFileName)
-            task.oldWorkboxConfigFileName.set(target.oldWorkboxConfigFileName)
         }
     }
+
+    private fun registerInitWorkboxConfigTask(
+        project: Project,
+        taskName: String,
+        distributionTaskName: String,
+        generatedWorkboxConfigFileName: String,
+    ): TaskProvider<InitWorkboxConfig> =
+        project.tasks.register(taskName, InitWorkboxConfig::class.java) { task ->
+            task.group = TASK_GROUP
+            task.description = "Prepares the Workbox config for the output of $distributionTaskName."
+            task.projectDirectory.set(project.layout.projectDirectory)
+            task.distributionDirectory.fileProvider(
+                project.provider {
+                    project.tasks
+                        .getByName(distributionTaskName)
+                        .outputs.files.singleFile
+                },
+            )
+            task.generatedWorkboxConfigFile.set(
+                generatedWorkboxConfigFile(project = project, fileName = generatedWorkboxConfigFileName),
+            )
+        }
+
+    private fun generatedWorkboxConfigFile(
+        project: Project,
+        fileName: String,
+    ): Provider<RegularFile> = project.layout.buildDirectory.file("$GENERATED_WORKBOX_CONFIG_DIR_PATH/$fileName")
 
     private fun registerBuildAsPwaTask(
         project: Project,
         taskName: String,
         distributionTaskName: String,
-        initTaskName: String,
-        workboxConfigFileName: String,
+        initWorkboxConfigTaskName: String,
+        generatedWorkboxConfigFileName: String,
     ) {
         val emptyNpmPrefixDir = project.layout.buildDirectory.dir(EMPTY_NPM_PREFIX_DIR_PATH)
+        val generatedWorkboxConfigFile =
+            generatedWorkboxConfigFile(project = project, fileName = generatedWorkboxConfigFileName)
         project.tasks.register(taskName, NpmTask::class.java) { task ->
             task.group = TASK_GROUP
             task.description = "Builds the output of $distributionTaskName as a PWA."
-            task.dependsOn(distributionTaskName, initTaskName)
+            task.dependsOn(distributionTaskName, initWorkboxConfigTaskName)
             task.npmCommand.set(listOf("exec"))
             task.args.set(
-                emptyNpmPrefixDir.map { prefixDir ->
+                emptyNpmPrefixDir.zip(generatedWorkboxConfigFile) { prefixDir, configFile ->
                     listOf(
                         "--prefix",
                         prefixDir.asFile.absolutePath,
                         "--",
                         "workbox-cli",
                         "generateSW",
-                        workboxConfigFileName,
+                        configFile.asFile.absolutePath,
                     )
                 },
             )
@@ -92,22 +133,23 @@ class ComposePwa : Plugin<Project> {
     }
 
     private fun registerCompatibilityTasks(project: Project) {
-        project.tasks.register(COMPATIBILITY_INIT_TASK_NAME, InitWorkboxConfig::class.java) { task ->
-            task.group = TASK_GROUP
-            task.description = "Creates the Workbox config for the compatibility distribution."
-            task.projectDirectory.set(project.layout.projectDirectory)
-            task.workboxConfigFileName.set(COMPATIBILITY_WORKBOX_CONFIG_FILE_NAME)
-            skipWhenCompatibilityOutputIsEmpty(project, task)
+        registerInitWorkboxConfigTask(
+            project = project,
+            taskName = COMPATIBILITY_INIT_WORKBOX_CONFIG_TASK_NAME,
+            distributionTaskName = COMPATIBILITY_DISTRIBUTION_TASK_NAME,
+            generatedWorkboxConfigFileName = COMPATIBILITY_GENERATED_WORKBOX_CONFIG_FILE_NAME,
+        ).configure { task ->
+            skipWhenCompatibilityOutputIsEmpty(project = project, task = task)
         }
         registerBuildAsPwaTask(
             project = project,
             taskName = COMPATIBILITY_BUILD_AS_PWA_TASK_NAME,
             distributionTaskName = COMPATIBILITY_DISTRIBUTION_TASK_NAME,
-            initTaskName = COMPATIBILITY_INIT_TASK_NAME,
-            workboxConfigFileName = COMPATIBILITY_WORKBOX_CONFIG_FILE_NAME,
+            initWorkboxConfigTaskName = COMPATIBILITY_INIT_WORKBOX_CONFIG_TASK_NAME,
+            generatedWorkboxConfigFileName = COMPATIBILITY_GENERATED_WORKBOX_CONFIG_FILE_NAME,
         )
         project.tasks.named(COMPATIBILITY_BUILD_AS_PWA_TASK_NAME).configure { task ->
-            skipWhenCompatibilityOutputIsEmpty(project, task)
+            skipWhenCompatibilityOutputIsEmpty(project = project, task = task)
         }
 
         project.tasks.matching { it.name == COMPATIBILITY_DISTRIBUTION_TASK_NAME }.configureEach { task ->
@@ -141,9 +183,10 @@ class ComposePwa : Plugin<Project> {
     private companion object {
         const val TASK_GROUP = "ComposePWA"
         const val EMPTY_NPM_PREFIX_DIR_PATH = "composepwa/empty-npm-prefix"
+        const val GENERATED_WORKBOX_CONFIG_DIR_PATH = "composepwa/workbox-config"
         const val COMPATIBILITY_DISTRIBUTION_TASK_NAME = "composeCompatibilityBrowserDistribution"
-        const val COMPATIBILITY_INIT_TASK_NAME = "initComposePwaForCompatibility"
+        const val COMPATIBILITY_INIT_WORKBOX_CONFIG_TASK_NAME = "initWorkboxConfigForCompatibility"
         const val COMPATIBILITY_BUILD_AS_PWA_TASK_NAME = "buildCompatibilityAsPwa"
-        const val COMPATIBILITY_WORKBOX_CONFIG_FILE_NAME = "workbox-config-for-compatibility.cjs"
+        const val COMPATIBILITY_GENERATED_WORKBOX_CONFIG_FILE_NAME = "workbox-config-for-compatibility.cjs"
     }
 }
