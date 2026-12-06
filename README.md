@@ -12,7 +12,6 @@ A Gradle plugin that builds your Compose Multiplatform web app as a progressive 
 - [What it does](#what-it-does)
 - [How to use](#how-to-use)
 - [Dependencies & Acknowledgments](#dependencies--acknowledgments)
-- [Contributing](#contributing)
 - [License](#license)
 
 ## Why it was built
@@ -127,23 +126,6 @@ Thanks to these projects!
 - [Jsoup](https://jsoup.org/) (MIT License) - Used to modify HTML files.
 - [Node Gradle Plugin](https://github.com/node-gradle/gradle-node-plugin) (Apache License 2.0) - Used to call the `npx` command.
 - [Workbox](https://developer.chrome.com/docs/workbox) / `workbox-cli` (MIT License) - Used via `npx` to generate the Service Worker for the PWA.
-
-## Contributing
-
-- **Bug reports and bug-fix PRs are very welcome.**
-- **Thinking about a new feature? Please open an issue first.** I'd love to talk it through before you write any code — partly to check it fits the "make PWAs effortless" goal, and partly because I'm still figuring out what's in scope for this project.
-- **New features should come with tests**, so that if something breaks later, the tests — not my memory — say how it's supposed to behave.
-
-Before opening a pull request, run the auto-fixers and make sure the CI check is green:
-
-```bash
-npm ci
-npm run format
-npm run lint
-./gradlew ktlintFormat versionCatalogFormat
-```
-
-See [.github/workflows/ci.yml](.github/workflows/ci.yml) for everything the CI check runs.
 
 ## License
 
