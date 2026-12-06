@@ -95,13 +95,7 @@ jobs:
 
       - name: Switch Workbox to injectManifest mode
         working-directory: test-projects/web-app
-        run: |
-          {
-            echo 'import dev.yuyuyuyuyu.composepwa.WorkboxMode'
-            cat build.gradle.kts
-            printf '\ncomposePwa {\n    workboxMode = WorkboxMode.InjectManifest\n}\n'
-          } > build.gradle.kts.new
-          mv build.gradle.kts.new build.gradle.kts
+        run: cp build-with-inject-manifest.gradle.kts build.gradle.kts
 
       - name: Build ${{ matrix.target-name }} as PWA
         working-directory: test-projects/web-app
