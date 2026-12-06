@@ -56,6 +56,24 @@ jobs:
           test ! -e "$project/${{ matrix.generate-sw-config-file }}" || { echo '::error::the generateSW config was created in injectManifest mode'; exit 1; }
           grep -qF 'workbox.precaching.precacheAndRoute(' "$serviceWorker" || { echo '::error::serviceWorker.js was not built from the template'; exit 1; }
 
+      - name: Build ${{ matrix.target-name }} as PWA again
+        working-directory: test-projects/web-app
+        run: ../../gradlew ${{ matrix.gradle-task }}
+
+      - name: Assert the Workbox libraries are served next to the service worker but not precached
+        run: |
+          dist=test-projects/web-app/build/dist/${{ matrix.build-dir }}/productionExecutable
+
+          for module in workbox-sw workbox-core.prod workbox-precaching.prod; do
+            test -f "$dist/workbox/$module.js" || { echo "::error::workbox/$module.js Not Found"; exit 1; }
+          done
+          if grep -qF '"url":"workbox/' "$dist/serviceWorker.js"; then
+            echo '::error::the Workbox libraries are in the precache list'; exit 1
+          fi
+          if grep -qF 'storage.googleapis.com' "$dist/serviceWorker.js"; then
+            echo '::error::the service worker loads Workbox from the CDN'; exit 1
+          fi
+
   inject-manifest-own-service-worker:
     name: injectManifest with the project's own service worker
     runs-on: ubuntu-latest

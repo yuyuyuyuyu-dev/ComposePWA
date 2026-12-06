@@ -31,7 +31,9 @@ internal enum class WebTarget(
     val targetSourceSetName: String = "${targetName}Main"
     val initTaskName: String = "initComposePwaFor$name"
     val buildAsPwaTaskName: String = "build${name}AsPwa"
+    val copyWorkboxLibrariesTaskName: String = "copyWorkboxLibrariesFor$name"
     val browserDistributionTaskName: String = "${targetName}BrowserDistribution"
+    val browserDistributionDirPath: String = "dist/$targetName/productionExecutable"
 
     /** This target's own source-set resources directory — the one the sibling target never sees. */
     val ownResourcesDirPath: String = "src/$targetSourceSetName/resources"

@@ -1,6 +1,6 @@
-importScripts(
-  "https://storage.googleapis.com/workbox-cdn/releases/7.4.1/workbox-sw.js",
-);
+importScripts("workbox/workbox-sw.js");
+
+workbox.setConfig({ modulePathPrefix: "workbox/" });
 
 self.skipWaiting();
 workbox.core.clientsClaim();
