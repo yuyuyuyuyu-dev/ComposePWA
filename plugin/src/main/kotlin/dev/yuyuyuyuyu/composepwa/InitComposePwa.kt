@@ -7,6 +7,7 @@ import org.gradle.api.provider.ListProperty
 import org.gradle.api.provider.Property
 import org.gradle.api.tasks.Input
 import org.gradle.api.tasks.Internal
+import org.gradle.api.tasks.Optional
 import org.gradle.api.tasks.TaskAction
 import org.gradle.work.DisableCachingByDefault
 import java.io.File
@@ -18,7 +19,7 @@ import java.util.zip.ZipEntry
 import java.util.zip.ZipInputStream
 
 /**
- * Deploys every file one web target's PWA needs: the workbox config in the project
+ * Deploys every file one web target's PWA needs: the Workbox files in the project
  * directory, and registerServiceWorker.js, manifest.json, and icons/ into the target's
  * resources directories, following four rules:
  *
@@ -53,9 +54,13 @@ abstract class InitComposePwa : DefaultTask() {
     abstract val siblingResourcesDirPath: Property<String>
 
     @get:Input
+    abstract val workboxFileNames: ListProperty<String>
+
+    @get:Input
     abstract val workboxConfigFileName: Property<String>
 
     @get:Input
+    @get:Optional
     abstract val oldWorkboxConfigFileName: Property<String>
 
     @TaskAction
@@ -64,8 +69,16 @@ abstract class InitComposePwa : DefaultTask() {
         val candidateDirPaths = candidateResourcesDirPaths.get()
         val indexHtmlDir = File(projectDir, resolveTargetResourcesDirPath(projectDir, candidateDirPaths))
 
-        failIfOldWorkboxConfigExists(projectDir, oldWorkboxConfigFileName.get(), workboxConfigFileName.get())
-        copyBundledFileIfMissing(workboxConfigFileName.get(), projectDir)
+        oldWorkboxConfigFileName.orNull?.let { oldFileName ->
+            failIfOldWorkboxConfigExists(
+                projectDir = projectDir,
+                oldFileName = oldFileName,
+                newFileName = workboxConfigFileName.get(),
+            )
+        }
+        workboxFileNames.get().forEach { fileName ->
+            copyBundledFileIfMissing(fileName, projectDir)
+        }
 
         val conflicts = findPwaAssetConflicts(projectDir, candidateDirPaths, bundledPwaAssets())
         if (conflicts.isNotEmpty()) {

@@ -16,7 +16,17 @@ module.exports = [
 		},
 	},
 	{
-		files: ["**/workbox-config-*.cjs"],
+		files: ["**/serviceWorker.js"],
+		languageOptions: {
+			sourceType: "script",
+			globals: { ...globals.serviceworker, workbox: "readonly" },
+		},
+	},
+	{
+		files: [
+			"**/workbox-config-*.cjs",
+			"**/workbox-inject-manifest-config-*.cjs",
+		],
 		languageOptions: {
 			sourceType: "commonjs",
 			globals: { ...globals.node },

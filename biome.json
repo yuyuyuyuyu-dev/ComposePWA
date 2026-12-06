@@ -11,8 +11,11 @@
 			"!example",
 			"!plugin/src/main/resources/manifest.json",
 			"!plugin/src/main/resources/registerServiceWorker.js",
+			"!plugin/src/main/resources/serviceWorker.js",
 			"!plugin/src/main/resources/workbox-config-for-js.cjs",
 			"!plugin/src/main/resources/workbox-config-for-wasm.cjs",
+			"!plugin/src/main/resources/workbox-inject-manifest-config-for-js.cjs",
+			"!plugin/src/main/resources/workbox-inject-manifest-config-for-wasm.cjs",
 			"!test-projects/**/*.html"
 		]
 	}
