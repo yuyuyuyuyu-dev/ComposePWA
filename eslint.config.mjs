@@ -1,9 +1,8 @@
-const js = require("@eslint/js");
-const globals = require("globals");
-const jsonModule = require("@eslint/json");
-const json = jsonModule.default ?? jsonModule;
+import js from "@eslint/js";
+import json from "@eslint/json";
+import globals from "globals";
 
-module.exports = [
+export default [
 	{
 		files: ["**/*.js", "**/*.cjs"],
 		...js.configs.recommended,
