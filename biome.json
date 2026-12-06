@@ -11,7 +11,9 @@
 			"!example",
 			"!plugin/src/main/resources/manifest.json",
 			"!plugin/src/main/resources/registerServiceWorker.js",
+			"!plugin/src/main/resources/serviceWorker.js",
 			"!plugin/src/main/resources/workbox-config.cjs",
+			"!plugin/src/main/resources/workbox-inject-manifest-config.cjs",
 			"!test-projects/**/*.html"
 		]
 	}

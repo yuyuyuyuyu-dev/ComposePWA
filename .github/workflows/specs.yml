@@ -88,6 +88,57 @@ jobs:
         run: |
           test -f test-projects/web-app/build/dist/composeWebCompatibility/productionExecutable/serviceWorker.js || { echo '::error::serviceWorker.js Not Found'; exit 1; }
 
+  test-inject-manifest:
+    name: should build ${{ matrix.target-name }} as a PWA with injectManifest
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target-name: "Wasm"
+            gradle-task: "wasmJsBrowserDistribution"
+            build-dir: "wasmJs"
+          - target-name: "JS"
+            gradle-task: "jsBrowserDistribution"
+            build-dir: "js"
+
+    steps:
+      - name: Clone Repository
+        uses: actions/checkout@v7
+
+      - name: Set up the JDK and Gradle
+        uses: yuyuyuyuyu-dev/repo-config/.github/actions/setup-jdk-and-gradle@main
+        with:
+          compose-multiplatform: true
+
+      - name: Copy index.html into webMain resources
+        run: |
+          mkdir -p test-projects/web-app/src/webMain/resources
+          cp test-projects/web-app/index.html test-projects/web-app/src/webMain/resources/index.html
+
+      - name: Switch Workbox to injectManifest mode
+        working-directory: test-projects/web-app
+        run: cp build-with-inject-manifest.gradle.kts build.gradle.kts
+
+      - name: Build ${{ matrix.target-name }} as PWA
+        working-directory: test-projects/web-app
+        run: ../../gradlew ${{ matrix.gradle-task }}
+
+      - name: Assert the service worker was built from serviceWorker.js with the precache list
+        run: |
+          project=test-projects/web-app
+          serviceWorker=$project/build/dist/${{ matrix.build-dir }}/productionExecutable/serviceWorker.js
+
+          test -f "$project/serviceWorker.js" || { echo '::error::serviceWorker.js Not Found'; exit 1; }
+          test -f "$project/workbox-inject-manifest-config.cjs" || { echo '::error::workbox-inject-manifest-config.cjs Not Found'; exit 1; }
+          test -f "$serviceWorker" || { echo '::error::the built serviceWorker.js Not Found'; exit 1; }
+          if grep -qF 'self.__WB_MANIFEST' "$serviceWorker"; then
+            echo '::error::the precache list was not injected'; exit 1
+          fi
+          grep -qF '"url":"index.html"' "$serviceWorker" || { echo '::error::index.html is missing from the precache list'; exit 1; }
+
   test-layouts:
     name: should put the PWA files next to index.html in ${{ matrix.source-set }}
     runs-on: ubuntu-latest
@@ -243,7 +294,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v7
         with:
-          node-version: "24"
+          node-version: "26"
           cache: "npm"
 
       - name: Install dependencies
@@ -454,3 +505,54 @@ jobs:
           if grep -q 'is a duplicate but no duplicate handling strategy has been set' build-output.log; then
             echo '::error::the build reached the cryptic Gradle duplicate error instead of failing early'; exit 1
           fi
+
+  test-no-unexpected-changes:
+    name: should change nothing outside the project but the build tools' caches while building ${{ matrix.target-name }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target-name: "Wasm"
+            gradle-task: "wasmJsBrowserDistribution"
+            target-allowlist: "/root/.gradle/binaryen/*"
+          - target-name: "JS"
+            gradle-task: "jsBrowserDistribution"
+            target-allowlist: ""
+    steps:
+      - name: Clone Repository
+        uses: actions/checkout@v7
+
+      - name: Build ${{ matrix.target-name }} as a PWA and assert nothing unexpected changed
+        uses: yuyuyuyuyu-dev/assert-no-unexpected-changes@v1
+        with:
+          arrange: |
+            apt-get update
+            DEBIAN_FRONTEND=noninteractive apt-get install --yes --no-install-recommends openjdk-21-jdk-headless nodejs npm libatomic1
+            mkdir -p test-projects/web-app/src/webMain/resources
+            cp test-projects/web-app/index.html test-projects/web-app/src/webMain/resources/index.html
+          act: |
+            cd test-projects/web-app
+            ../../gradlew ${{ matrix.gradle-task }}
+          allowlist: |
+            /root/.config/configstore/update-notifier-workbox-cli.json
+            /root/.gradle/.tmp/*
+            /root/.gradle/caches/*
+            /root/.gradle/daemon/*
+            /root/.gradle/kotlin-profile/*
+            /root/.gradle/native/*
+            /root/.gradle/nodejs/*
+            /root/.gradle/notifications/*
+            /root/.gradle/wrapper/dists/*
+            /root/.gradle/yarn/*
+            /root/.kotlin/daemon/*
+            /root/.kotlin/kotlin-npm-tooling/*
+            /root/.npm/_cacache/*
+            /root/.npm/_logs/*
+            /root/.npm/_npx/*
+            /root/.npm/_update-notifier-last-checked
+            /tmp/*
+            /usr/local/share/.cache/yarn/*
+            ${{ matrix.target-allowlist }}

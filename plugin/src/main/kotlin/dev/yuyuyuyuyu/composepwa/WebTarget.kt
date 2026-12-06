@@ -10,20 +10,37 @@ package dev.yuyuyuyuyu.composepwa
  */
 internal enum class WebTarget(
     val targetName: String,
-    workboxConfigBaseName: String,
+    private val workboxConfigBaseName: String,
 ) {
     Wasm("wasmJs", "workbox-config-for-wasm"),
     Js("js", "workbox-config-for-js"),
     ;
 
-    val oldWorkboxConfigFileName: String = "$workboxConfigBaseName.js"
+    fun oldWorkboxConfigFileName(mode: WorkboxMode): String? =
+        when (mode) {
+            WorkboxMode.GenerateSW -> "$workboxConfigBaseName.js"
+            WorkboxMode.InjectManifest -> null
+        }
+
     val generatedWorkboxConfigFileName: String = "$workboxConfigBaseName.cjs"
 
     val targetSourceSetName: String = "${targetName}Main"
     val initTaskName: String = "initComposePwaFor$name"
     val initWorkboxConfigTaskName: String = "initWorkboxConfigFor$name"
     val buildAsPwaTaskName: String = "build${name}AsPwa"
+    val copyWorkboxLibrariesTaskName: String = "copyWorkboxLibrariesFor$name"
     val browserDistributionTaskName: String = "${targetName}BrowserDistribution"
+
+    val pwaBuild: PwaBuild
+        get() =
+            PwaBuild(
+                distributionTaskName = browserDistributionTaskName,
+                initWorkboxConfigTaskName = initWorkboxConfigTaskName,
+                buildAsPwaTaskName = buildAsPwaTaskName,
+                copyWorkboxLibrariesTaskName = copyWorkboxLibrariesTaskName,
+                generatedWorkboxConfigFileName = generatedWorkboxConfigFileName,
+                copiedWorkboxLibrariesDirName = targetName,
+            )
 
     /** This target's own source-set resources directory — the one the sibling target never sees. */
     val ownResourcesDirPath: String = "src/$targetSourceSetName/resources"

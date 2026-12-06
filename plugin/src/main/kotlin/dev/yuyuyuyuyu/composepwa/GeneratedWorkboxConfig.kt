@@ -3,7 +3,6 @@ package dev.yuyuyuyuyu.composepwa
 import groovy.json.JsonOutput
 import java.io.File
 
-internal const val WORKBOX_CONFIG_FILE_NAME = "workbox-config.cjs"
 internal const val WORKBOX_CONFIG_PLACEHOLDER = "set-by-composepwa"
 
 internal fun generatedWorkboxConfig(
@@ -11,7 +10,7 @@ internal fun generatedWorkboxConfig(
     distributionDir: File,
 ): String {
     val placeholder = JsonOutput.toJson(WORKBOX_CONFIG_PLACEHOLDER)
-    val messageStart = JsonOutput.toJson("In $WORKBOX_CONFIG_FILE_NAME, set ")
+    val messageStart = JsonOutput.toJson("In ${workboxConfigFile.name}, set ")
     val messageEnd =
         JsonOutput.toJson(" back to \"$WORKBOX_CONFIG_PLACEHOLDER\". ComposePWA sets it for each build.")
     return """

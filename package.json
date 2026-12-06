@@ -9,11 +9,11 @@
 		"prettier": "prettier",
 		"eslint": "eslint",
 		"htmlhint": "htmlhint",
-		"lint": "biome lint && eslint plugin/src/main/resources/manifest.json plugin/src/main/resources/registerServiceWorker.js plugin/src/main/resources/workbox-config.cjs && htmlhint \"test-projects/web-app/*.html\"",
-		"format": "biome check --write && prettier --write plugin/src/main/resources/manifest.json plugin/src/main/resources/registerServiceWorker.js plugin/src/main/resources/workbox-config.cjs \"test-projects/web-app/*.html\" && eslint --fix plugin/src/main/resources/manifest.json plugin/src/main/resources/registerServiceWorker.js plugin/src/main/resources/workbox-config.cjs"
+		"lint": "biome lint && eslint plugin/src/main/resources/manifest.json plugin/src/main/resources/registerServiceWorker.js plugin/src/main/resources/serviceWorker.js plugin/src/main/resources/workbox-config.cjs plugin/src/main/resources/workbox-inject-manifest-config.cjs && htmlhint \"test-projects/web-app/*.html\"",
+		"format": "biome check --write && prettier --write plugin/src/main/resources/manifest.json plugin/src/main/resources/registerServiceWorker.js plugin/src/main/resources/serviceWorker.js plugin/src/main/resources/workbox-config.cjs plugin/src/main/resources/workbox-inject-manifest-config.cjs \"test-projects/web-app/*.html\" && eslint --fix plugin/src/main/resources/manifest.json plugin/src/main/resources/registerServiceWorker.js plugin/src/main/resources/serviceWorker.js plugin/src/main/resources/workbox-config.cjs plugin/src/main/resources/workbox-inject-manifest-config.cjs"
 	},
 	"devDependencies": {
-		"@biomejs/biome": "2.6.7",
+		"@biomejs/biome": "2.6.10",
 		"@eslint/js": "^10.0.1",
 		"@eslint/json": "^2.1.1",
 		"eslint": "^10.15.0",

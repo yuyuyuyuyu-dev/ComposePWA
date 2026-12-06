@@ -86,6 +86,19 @@ You can edit the following files to customize your PWA:
 - `manifest.json` (next to your `index.html` by default)
 - `icons/*` (next to your `index.html` by default)
 
+To build the service worker with Workbox's `injectManifest` mode instead of `generateSW`, add this to `build.gradle.kts`:
+
+```kotlin
+import dev.yuyuyuyuyu.composepwa.WorkboxMode
+
+composePwa {
+    workboxMode = WorkboxMode.InjectManifest
+}
+```
+
+The plugin then creates `serviceWorker.js` and `workbox-inject-manifest-config.cjs` in the project directory.
+The service worker is built from `serviceWorker.js`, with `self.__WB_MANIFEST` replaced by the list of files to precache.
+
 ### Tips
 
 #### Deploy to GitHub Pages
