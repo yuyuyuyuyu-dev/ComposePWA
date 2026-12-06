@@ -12,14 +12,20 @@ internal enum class WebTarget(
     val targetName: String,
     private val workboxConfigSuffix: String,
 ) {
-    Wasm("wasmJs", "for-wasm.js"),
-    Js("js", "for-js.js"),
+    Wasm("wasmJs", "for-wasm"),
+    Js("js", "for-js"),
     ;
 
     fun workboxConfigFileName(mode: WorkboxMode): String =
         when (mode) {
-            WorkboxMode.GenerateSW -> "workbox-config-$workboxConfigSuffix"
-            WorkboxMode.InjectManifest -> "workbox-inject-manifest-config-$workboxConfigSuffix"
+            WorkboxMode.GenerateSW -> "workbox-config-$workboxConfigSuffix.cjs"
+            WorkboxMode.InjectManifest -> "workbox-inject-manifest-config-$workboxConfigSuffix.cjs"
+        }
+
+    fun oldWorkboxConfigFileName(mode: WorkboxMode): String? =
+        when (mode) {
+            WorkboxMode.GenerateSW -> "workbox-config-$workboxConfigSuffix.js"
+            WorkboxMode.InjectManifest -> null
         }
 
     fun workboxFileNames(mode: WorkboxMode): List<String> =

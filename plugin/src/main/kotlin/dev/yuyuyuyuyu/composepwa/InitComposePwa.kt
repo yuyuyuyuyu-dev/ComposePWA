@@ -7,6 +7,7 @@ import org.gradle.api.provider.ListProperty
 import org.gradle.api.provider.Property
 import org.gradle.api.tasks.Input
 import org.gradle.api.tasks.Internal
+import org.gradle.api.tasks.Optional
 import org.gradle.api.tasks.TaskAction
 import org.gradle.work.DisableCachingByDefault
 import java.io.File
@@ -55,12 +56,26 @@ abstract class InitComposePwa : DefaultTask() {
     @get:Input
     abstract val workboxFileNames: ListProperty<String>
 
+    @get:Input
+    abstract val workboxConfigFileName: Property<String>
+
+    @get:Input
+    @get:Optional
+    abstract val oldWorkboxConfigFileName: Property<String>
+
     @TaskAction
     fun deployPwaFiles() {
         val projectDir = projectDirectory.get().asFile
         val candidateDirPaths = candidateResourcesDirPaths.get()
         val indexHtmlDir = File(projectDir, resolveTargetResourcesDirPath(projectDir, candidateDirPaths))
 
+        oldWorkboxConfigFileName.orNull?.let { oldFileName ->
+            failIfOldWorkboxConfigExists(
+                projectDir = projectDir,
+                oldFileName = oldFileName,
+                newFileName = workboxConfigFileName.get(),
+            )
+        }
         workboxFileNames.get().forEach { fileName ->
             copyBundledFileIfMissing(fileName, projectDir)
         }

@@ -1,11 +1,10 @@
-const js = require("@eslint/js");
-const globals = require("globals");
-const jsonModule = require("@eslint/json");
-const json = jsonModule.default ?? jsonModule;
+import js from "@eslint/js";
+import json from "@eslint/json";
+import globals from "globals";
 
-module.exports = [
+export default [
 	{
-		files: ["**/*.js"],
+		files: ["**/*.js", "**/*.cjs"],
 		...js.configs.recommended,
 	},
 	{
@@ -23,7 +22,10 @@ module.exports = [
 		},
 	},
 	{
-		files: ["**/workbox-config-*.js", "**/workbox-inject-manifest-config-*.js"],
+		files: [
+			"**/workbox-config-*.cjs",
+			"**/workbox-inject-manifest-config-*.cjs",
+		],
 		languageOptions: {
 			sourceType: "commonjs",
 			globals: { ...globals.node },

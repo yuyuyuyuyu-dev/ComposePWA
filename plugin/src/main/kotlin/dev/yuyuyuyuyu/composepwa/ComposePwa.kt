@@ -54,6 +54,8 @@ class ComposePwa : Plugin<Project> {
             task.ownResourcesDirPath.set(target.ownResourcesDirPath)
             task.siblingResourcesDirPath.set(target.sibling.ownResourcesDirPath)
             task.workboxFileNames.set(extension.workboxMode.map(target::workboxFileNames))
+            task.workboxConfigFileName.set(extension.workboxMode.map(target::workboxConfigFileName))
+            task.oldWorkboxConfigFileName.set(extension.workboxMode.map(target::oldWorkboxConfigFileName))
         }
     }
 
