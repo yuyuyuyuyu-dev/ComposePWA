@@ -10,7 +10,9 @@ internal fun failIfOldWorkboxConfigExists(
 ) {
     if (!File(projectDir, oldFileName).exists()) return
     throw GradleException(
-        "ComposePWA now reads the Workbox config from $newFileName, so it no longer reads $oldFileName.\n" +
-            "Rename $oldFileName to $newFileName to keep your settings, or delete $oldFileName if you never edited it.",
+        "ComposePWA now reads the Workbox config from $newFileName, " +
+            "so it no longer reads $oldFileName.\n" +
+            "Move your settings from $oldFileName into $newFileName and delete $oldFileName, " +
+            "or just delete $oldFileName if you never edited it.",
     )
 }

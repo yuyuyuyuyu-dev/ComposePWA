@@ -22,10 +22,7 @@ export default [
 		},
 	},
 	{
-		files: [
-			"**/workbox-config-*.cjs",
-			"**/workbox-inject-manifest-config-*.cjs",
-		],
+		files: ["**/workbox-config.cjs", "**/workbox-inject-manifest-config.cjs"],
 		languageOptions: {
 			sourceType: "commonjs",
 			globals: { ...globals.node },

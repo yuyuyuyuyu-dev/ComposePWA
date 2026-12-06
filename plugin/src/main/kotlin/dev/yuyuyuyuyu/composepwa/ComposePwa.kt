@@ -1,8 +1,9 @@
 package dev.yuyuyuyuyu.composepwa
 
-import com.github.gradle.node.npm.task.NpmTask
 import org.gradle.api.Plugin
 import org.gradle.api.Project
+import org.gradle.api.Task
+import org.gradle.api.provider.Provider
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 
 @Suppress("unused")
@@ -14,15 +15,18 @@ class ComposePwa : Plugin<Project> {
         extension.workboxMode.convention(WorkboxMode.GenerateSW)
 
         WebTarget.entries.forEach { target ->
-            registerInitComposePwaTask(project, target, extension)
-            registerBuildAsPwaTask(project, target, extension)
-            registerCopyWorkboxLibrariesTask(project, target, extension)
+            registerInitComposePwaTask(project, target)
+            registerPwaBuildTasks(project = project, pwaBuild = target.pwaBuild, workboxMode = extension.workboxMode)
+            project.tasks.named(target.initWorkboxConfigTaskName, InitWorkboxConfig::class.java).configure { task ->
+                task.oldWorkboxConfigFileName.set(extension.workboxMode.map(target::oldWorkboxConfigFileName))
+            }
 
             project.tasks.matching { it.name == target.browserDistributionTaskName }.configureEach { task ->
-                task.dependsOn(target.initTaskName)
-                task.finalizedBy(target.buildAsPwaTaskName, target.copyWorkboxLibrariesTaskName)
+                task.dependsOn(target.initTaskName, target.initWorkboxConfigTaskName)
             }
         }
+
+        registerCompatibilityTasks(project = project, workboxMode = extension.workboxMode)
 
         // Gradle may run the two targets' tasks in parallel under the configuration
         // cache, but they share state Gradle cannot see: both init tasks can write to the
@@ -32,6 +36,9 @@ class ComposePwa : Plugin<Project> {
         // after the wasm one instead of coordinating concurrent writes.
         project.tasks.named(WebTarget.Js.initTaskName).configure { task ->
             task.mustRunAfter(WebTarget.Wasm.initTaskName)
+        }
+        project.tasks.named(WebTarget.Js.initWorkboxConfigTaskName).configure { task ->
+            task.mustRunAfter(WebTarget.Wasm.initWorkboxConfigTaskName)
         }
         project.tasks.named(WebTarget.Js.buildAsPwaTaskName).configure { task ->
             task.mustRunAfter(WebTarget.Wasm.buildAsPwaTaskName, WebTarget.Wasm.copyWorkboxLibrariesTaskName)
@@ -43,89 +50,51 @@ class ComposePwa : Plugin<Project> {
     private fun registerInitComposePwaTask(
         project: Project,
         target: WebTarget,
-        extension: ComposePwaExtension,
     ) {
         project.tasks.register(target.initTaskName, InitComposePwa::class.java) { task ->
-            task.group = TASK_GROUP
+            task.group = COMPOSE_PWA_TASK_GROUP
             task.description =
                 "Deploys the ${target.name} target's PWA assets and tags its index.html."
             task.projectDirectory.set(project.layout.projectDirectory)
             task.candidateResourcesDirPaths.set(target.candidateResourcesDirPaths)
             task.ownResourcesDirPath.set(target.ownResourcesDirPath)
             task.siblingResourcesDirPath.set(target.sibling.ownResourcesDirPath)
-            task.workboxFileNames.set(extension.workboxMode.map(target::workboxFileNames))
-            task.workboxConfigFileName.set(extension.workboxMode.map(target::workboxConfigFileName))
-            task.oldWorkboxConfigFileName.set(extension.workboxMode.map(target::oldWorkboxConfigFileName))
         }
     }
 
-    private fun registerBuildAsPwaTask(
+    private fun registerCompatibilityTasks(
         project: Project,
-        target: WebTarget,
-        extension: ComposePwaExtension,
+        workboxMode: Provider<WorkboxMode>,
     ) {
-        val emptyNpmPrefixDir = project.layout.buildDirectory.dir(EMPTY_NPM_PREFIX_DIR_PATH)
-        project.tasks.register(target.buildAsPwaTaskName, NpmTask::class.java) { task ->
-            task.group = TASK_GROUP
-            task.description = "Builds the ${target.name} browser distribution as a PWA."
-            task.dependsOn(target.browserDistributionTaskName, target.initTaskName)
-            task.npmCommand.set(listOf("exec"))
-            task.args.set(
-                emptyNpmPrefixDir.zip(extension.workboxMode) { prefixDir, mode ->
-                    listOf(
-                        "--prefix",
-                        prefixDir.asFile.absolutePath,
-                        "--",
-                        "workbox-cli",
-                        mode.command,
-                        target.workboxConfigFileName(mode),
-                    )
-                },
+        registerPwaBuildTasks(project = project, pwaBuild = COMPATIBILITY_PWA_BUILD, workboxMode = workboxMode)
+        listOf(
+            COMPATIBILITY_PWA_BUILD.initWorkboxConfigTaskName,
+            COMPATIBILITY_PWA_BUILD.buildAsPwaTaskName,
+            COMPATIBILITY_PWA_BUILD.copyWorkboxLibrariesTaskName,
+        ).forEach { taskName ->
+            project.tasks.named(taskName).configure { task ->
+                skipWhenCompatibilityOutputIsEmpty(project = project, task = task)
+            }
+        }
+
+        project.tasks.matching { it.name == COMPATIBILITY_PWA_BUILD.distributionTaskName }.configureEach { task ->
+            task.mustRunAfter(
+                WebTarget.entries.flatMap { listOf(it.buildAsPwaTaskName, it.copyWorkboxLibrariesTaskName) },
             )
-            task.doFirst { emptyNpmPrefixDir.get().asFile.mkdirs() }
         }
     }
 
-    private fun registerCopyWorkboxLibrariesTask(
+    private fun skipWhenCompatibilityOutputIsEmpty(
         project: Project,
-        target: WebTarget,
-        extension: ComposePwaExtension,
+        task: Task,
     ) {
-        val emptyNpmPrefixDir = project.layout.buildDirectory.dir(EMPTY_NPM_PREFIX_DIR_PATH)
-        val copiedLibrariesParentDir =
-            project.layout.buildDirectory.dir("$COPIED_WORKBOX_LIBRARIES_DIR_PATH/${target.targetName}")
-        val browserDistributionDir = project.layout.buildDirectory.dir(target.browserDistributionDirPath)
-        val workboxMode = extension.workboxMode
-        project.tasks.register(target.copyWorkboxLibrariesTaskName, NpmTask::class.java) { task ->
-            task.group = TASK_GROUP
-            task.description =
-                "Copies the Workbox libraries into the ${target.name} browser distribution for injectManifest mode."
-            task.dependsOn(target.buildAsPwaTaskName)
-            task.onlyIf { workboxMode.get() == WorkboxMode.InjectManifest }
-            task.npmCommand.set(listOf("exec"))
-            task.args.set(
-                emptyNpmPrefixDir.zip(copiedLibrariesParentDir) { prefixDir, librariesParentDir ->
-                    listOf(
-                        "--prefix",
-                        prefixDir.asFile.absolutePath,
-                        "--",
-                        "workbox-cli",
-                        "copyLibraries",
-                        librariesParentDir.asFile.absolutePath,
-                    )
-                },
-            )
-            task.doFirst {
-                emptyNpmPrefixDir.get().asFile.mkdirs()
-                copiedLibrariesParentDir.get().asFile.deleteRecursively()
-            }
-            task.doLast {
-                placeWorkboxLibraries(
-                    copiedLibrariesParentDir = copiedLibrariesParentDir.get().asFile,
-                    browserDistributionDir = browserDistributionDir.get().asFile,
-                )
-            }
-        }
+        task.inputs
+            .files(
+                project.tasks
+                    .named(COMPATIBILITY_PWA_BUILD.distributionTaskName)
+                    .map { it.outputs.files.asFileTree },
+            ).withPropertyName("compatibilityDistribution")
+            .skipWhenEmpty()
     }
 
     // Makes each web target's processResources depend on its init task, so the files it
@@ -142,8 +111,14 @@ class ComposePwa : Plugin<Project> {
 
     private companion object {
         const val EXTENSION_NAME = "composePwa"
-        const val TASK_GROUP = "ComposePWA"
-        const val EMPTY_NPM_PREFIX_DIR_PATH = "composepwa/empty-npm-prefix"
-        const val COPIED_WORKBOX_LIBRARIES_DIR_PATH = "composepwa/workbox-libraries"
+        val COMPATIBILITY_PWA_BUILD =
+            PwaBuild(
+                distributionTaskName = "composeCompatibilityBrowserDistribution",
+                initWorkboxConfigTaskName = "initWorkboxConfigForCompatibility",
+                buildAsPwaTaskName = "buildCompatibilityAsPwa",
+                copyWorkboxLibrariesTaskName = "copyWorkboxLibrariesForCompatibility",
+                generatedWorkboxConfigFileName = "workbox-config-for-compatibility.cjs",
+                copiedWorkboxLibrariesDirName = "compatibility",
+            )
     }
 }

@@ -7,7 +7,6 @@ import org.gradle.api.provider.ListProperty
 import org.gradle.api.provider.Property
 import org.gradle.api.tasks.Input
 import org.gradle.api.tasks.Internal
-import org.gradle.api.tasks.Optional
 import org.gradle.api.tasks.TaskAction
 import org.gradle.work.DisableCachingByDefault
 import java.io.File
@@ -19,9 +18,8 @@ import java.util.zip.ZipEntry
 import java.util.zip.ZipInputStream
 
 /**
- * Deploys every file one web target's PWA needs: the Workbox files in the project
- * directory, and registerServiceWorker.js, manifest.json, and icons/ into the target's
- * resources directories, following four rules:
+ * Deploys the files one web target's PWA needs in its resources directories:
+ * registerServiceWorker.js, manifest.json, and icons/, following four rules:
  *
  * 1. A file already present in two searched directories fails the build with a report
  *    naming every copy — Gradle merges those directories into one page and cannot pick one.
@@ -53,32 +51,11 @@ abstract class InitComposePwa : DefaultTask() {
     @get:Input
     abstract val siblingResourcesDirPath: Property<String>
 
-    @get:Input
-    abstract val workboxFileNames: ListProperty<String>
-
-    @get:Input
-    abstract val workboxConfigFileName: Property<String>
-
-    @get:Input
-    @get:Optional
-    abstract val oldWorkboxConfigFileName: Property<String>
-
     @TaskAction
     fun deployPwaFiles() {
         val projectDir = projectDirectory.get().asFile
         val candidateDirPaths = candidateResourcesDirPaths.get()
         val indexHtmlDir = File(projectDir, resolveTargetResourcesDirPath(projectDir, candidateDirPaths))
-
-        oldWorkboxConfigFileName.orNull?.let { oldFileName ->
-            failIfOldWorkboxConfigExists(
-                projectDir = projectDir,
-                oldFileName = oldFileName,
-                newFileName = workboxConfigFileName.get(),
-            )
-        }
-        workboxFileNames.get().forEach { fileName ->
-            copyBundledFileIfMissing(fileName, projectDir)
-        }
 
         val conflicts = findPwaAssetConflicts(projectDir, candidateDirPaths, bundledPwaAssets())
         if (conflicts.isNotEmpty()) {

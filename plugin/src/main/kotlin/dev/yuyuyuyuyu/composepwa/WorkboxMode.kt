@@ -2,7 +2,17 @@ package dev.yuyuyuyuyu.composepwa
 
 enum class WorkboxMode(
     internal val command: String,
+    internal val workboxConfigFileName: String,
+    internal val serviceWorkerSourceFileName: String?,
 ) {
-    GenerateSW("generateSW"),
-    InjectManifest("injectManifest"),
+    GenerateSW(
+        command = "generateSW",
+        workboxConfigFileName = "workbox-config.cjs",
+        serviceWorkerSourceFileName = null,
+    ),
+    InjectManifest(
+        command = "injectManifest",
+        workboxConfigFileName = "workbox-inject-manifest-config.cjs",
+        serviceWorkerSourceFileName = "serviceWorker.js",
+    ),
 }
