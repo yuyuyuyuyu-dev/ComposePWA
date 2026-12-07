@@ -1,0 +1,34 @@
+package dev.yuyuyuyuyu.composepwa.nonspec
+
+import dev.yuyuyuyuyu.composepwa.spec.support.BrowserDistribution
+import dev.yuyuyuyuyu.composepwa.spec.support.WebApp
+import dev.yuyuyuyuyu.composepwa.spec.support.readBundledFile
+import org.junit.jupiter.api.io.TempDir
+import java.io.File
+import kotlin.test.Test
+import kotlin.test.assertContains
+
+class WorkboxConfigPlaceholderTest {
+    @field:TempDir
+    lateinit var projectDir: File
+
+    @Test
+    fun `should ask to set globDirectory back to the placeholder`() {
+        // Arrange
+        val webApp = WebApp.create(projectDir = projectDir)
+        webApp.writeIndexHtml(sourceSetName = "webMain")
+        val changedConfig =
+            readBundledFile(fileName = "workbox-config.cjs").replace(
+                "globDirectory: \"set-by-composepwa\"",
+                "globDirectory: \"build/dist/wasmJs/productionExecutable/\"",
+            )
+        assertContains(changedConfig, "globDirectory: \"build/dist/wasmJs/productionExecutable/\"")
+        webApp.write(relativePath = "workbox-config.cjs", content = changedConfig)
+
+        // Act
+        val result = webApp.buildAndFail(BrowserDistribution.Wasm.taskName)
+
+        // Assert
+        assertContains(result.output, "In workbox-config.cjs, set globDirectory back to \"set-by-composepwa\".")
+    }
+}

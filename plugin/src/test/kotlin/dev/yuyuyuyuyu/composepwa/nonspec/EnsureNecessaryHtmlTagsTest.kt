@@ -1,7 +1,7 @@
-package dev.yuyuyuyuyu.composepwa.tests
+package dev.yuyuyuyuyu.composepwa.nonspec
 
 import dev.yuyuyuyuyu.composepwa.ensureNecessaryHtmlTags
-import org.junit.Test
+import kotlin.test.Test
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse

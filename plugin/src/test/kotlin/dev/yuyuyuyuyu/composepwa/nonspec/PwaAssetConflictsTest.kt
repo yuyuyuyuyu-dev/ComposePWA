@@ -1,20 +1,19 @@
-package dev.yuyuyuyuyu.composepwa.tests
+package dev.yuyuyuyuyu.composepwa.nonspec
 
 import dev.yuyuyuyuyu.composepwa.WebTarget
 import dev.yuyuyuyuyu.composepwa.findPwaAssetConflicts
 import dev.yuyuyuyuyu.composepwa.pwaAssetConflictMessage
-import org.junit.Rule
-import org.junit.Test
-import org.junit.rules.TemporaryFolder
+import org.junit.jupiter.api.io.TempDir
 import java.io.File
+import kotlin.test.Test
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class PwaAssetConflictsTest {
-    @get:Rule
-    val projectDir = TemporaryFolder()
+    @field:TempDir
+    lateinit var projectDir: File
 
     private val bundledBytes = "bundled default".toByteArray()
 
@@ -23,14 +22,14 @@ class PwaAssetConflictsTest {
         relativePath: String,
         content: ByteArray = bundledBytes,
     ) {
-        val file = File(projectDir.root, "src/$sourceSetName/resources/$relativePath")
+        val file = File(projectDir, "src/$sourceSetName/resources/$relativePath")
         file.parentFile.mkdirs()
         file.writeBytes(content)
     }
 
     private fun findConflicts(assetRelativePath: String = "registerServiceWorker.js") =
         findPwaAssetConflicts(
-            projectDir.root,
+            projectDir,
             WebTarget.Wasm.candidateResourcesDirPaths,
             mapOf(assetRelativePath to bundledBytes),
         )
@@ -117,7 +116,7 @@ class PwaAssetConflictsTest {
         // Act
         val conflicts =
             findPwaAssetConflicts(
-                projectDir.root,
+                projectDir,
                 WebTarget.Wasm.candidateResourcesDirPaths,
                 mapOf(
                     "registerServiceWorker.js" to bundledBytes,

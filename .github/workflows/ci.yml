@@ -95,14 +95,38 @@ jobs:
       - name: Run kotlin-test
         run: ./gradlew :plugin:test
 
+  functional-test:
+    name: Functional tests (${{ matrix.package }})
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        package: ["spec", "nonspec"]
+    steps:
+      - name: Clone Repository
+        uses: actions/checkout@v7
+
+      - name: Set up the JDK and Gradle
+        uses: yuyuyuyuyu-dev/repo-config/.github/actions/setup-jdk-and-gradle@main
+        with:
+          compose-multiplatform: true
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "26"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run the functional tests
+        run: ./gradlew :plugin:functionalTest --tests 'dev.yuyuyuyuyu.composepwa.${{ matrix.package }}.*'
+
   specs:
     name: Specs
     permissions:
       contents: read
     uses: ./.github/workflows/specs.yml
-
-  tests:
-    name: Tests
-    permissions:
-      contents: read
-    uses: ./.github/workflows/tests.yml

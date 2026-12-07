@@ -1,13 +1,12 @@
-package dev.yuyuyuyuyu.composepwa.tests
+package dev.yuyuyuyuyu.composepwa.nonspec
 
 import dev.yuyuyuyuyu.composepwa.WebTarget
 import dev.yuyuyuyuyu.composepwa.findTargetResourcesDirPath
 import dev.yuyuyuyuyu.composepwa.resolveTargetResourcesDirPath
 import org.gradle.api.GradleException
-import org.junit.Rule
-import org.junit.Test
-import org.junit.rules.TemporaryFolder
+import org.junit.jupiter.api.io.TempDir
 import java.io.File
+import kotlin.test.Test
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -15,11 +14,11 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNull
 
 class TargetResourcesDirPathTest {
-    @get:Rule
-    val projectDir = TemporaryFolder()
+    @field:TempDir
+    lateinit var projectDir: File
 
     private fun createIndexHtml(sourceSetName: String): File {
-        val resourcesDir = projectDir.newFolder("src", sourceSetName, "resources")
+        val resourcesDir = projectDir.resolve("src/$sourceSetName/resources").apply { mkdirs() }
         return File(resourcesDir, "index.html").apply { writeText("<html></html>") }
     }
 
@@ -31,7 +30,7 @@ class TargetResourcesDirPathTest {
         // Act & Assert
         assertEquals(
             "src/webMain/resources",
-            findTargetResourcesDirPath(projectDir.root, WebTarget.Wasm.candidateResourcesDirPaths),
+            findTargetResourcesDirPath(projectDir, WebTarget.Wasm.candidateResourcesDirPaths),
         )
     }
 
@@ -43,7 +42,7 @@ class TargetResourcesDirPathTest {
         // Act & Assert
         assertEquals(
             "src/wasmJsMain/resources",
-            findTargetResourcesDirPath(projectDir.root, WebTarget.Wasm.candidateResourcesDirPaths),
+            findTargetResourcesDirPath(projectDir, WebTarget.Wasm.candidateResourcesDirPaths),
         )
     }
 
@@ -55,7 +54,7 @@ class TargetResourcesDirPathTest {
         // Act & Assert
         assertEquals(
             "src/jsMain/resources",
-            findTargetResourcesDirPath(projectDir.root, WebTarget.Js.candidateResourcesDirPaths),
+            findTargetResourcesDirPath(projectDir, WebTarget.Js.candidateResourcesDirPaths),
         )
     }
 
@@ -67,7 +66,7 @@ class TargetResourcesDirPathTest {
         // Act & Assert
         assertEquals(
             "src/commonMain/resources",
-            findTargetResourcesDirPath(projectDir.root, WebTarget.Wasm.candidateResourcesDirPaths),
+            findTargetResourcesDirPath(projectDir, WebTarget.Wasm.candidateResourcesDirPaths),
         )
     }
 
@@ -77,7 +76,7 @@ class TargetResourcesDirPathTest {
         createIndexHtml("jsMain")
 
         // Act & Assert
-        assertNull(findTargetResourcesDirPath(projectDir.root, WebTarget.Wasm.candidateResourcesDirPaths))
+        assertNull(findTargetResourcesDirPath(projectDir, WebTarget.Wasm.candidateResourcesDirPaths))
     }
 
     @Test
@@ -86,7 +85,7 @@ class TargetResourcesDirPathTest {
         createIndexHtml("wasmJsMain")
 
         // Act & Assert
-        assertNull(findTargetResourcesDirPath(projectDir.root, WebTarget.Js.candidateResourcesDirPaths))
+        assertNull(findTargetResourcesDirPath(projectDir, WebTarget.Js.candidateResourcesDirPaths))
     }
 
     @Test
@@ -98,17 +97,17 @@ class TargetResourcesDirPathTest {
         // Act & Assert
         assertEquals(
             "src/wasmJsMain/resources",
-            findTargetResourcesDirPath(projectDir.root, WebTarget.Wasm.candidateResourcesDirPaths),
+            findTargetResourcesDirPath(projectDir, WebTarget.Wasm.candidateResourcesDirPaths),
         )
     }
 
     @Test
     fun `should ignore a directory named index html`() {
         // Arrange
-        projectDir.newFolder("src", "webMain", "resources", "index.html")
+        projectDir.resolve("src/webMain/resources/index.html").mkdirs()
 
         // Act & Assert
-        assertNull(findTargetResourcesDirPath(projectDir.root, WebTarget.Wasm.candidateResourcesDirPaths))
+        assertNull(findTargetResourcesDirPath(projectDir, WebTarget.Wasm.candidateResourcesDirPaths))
     }
 
     @Test
@@ -116,7 +115,7 @@ class TargetResourcesDirPathTest {
         // Act
         val exception =
             assertFailsWith<GradleException> {
-                resolveTargetResourcesDirPath(projectDir.root, WebTarget.Wasm.candidateResourcesDirPaths)
+                resolveTargetResourcesDirPath(projectDir, WebTarget.Wasm.candidateResourcesDirPaths)
             }
 
         // Assert
