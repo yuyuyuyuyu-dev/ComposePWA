@@ -28,12 +28,6 @@ class ComposePwa : Plugin<Project> {
 
         registerCompatibilityTasks(project = project, workboxMode = extension.workboxMode)
 
-        // Gradle may run the two targets' tasks in parallel under the configuration
-        // cache, but they share state Gradle cannot see: both init tasks can write to the
-        // same resources directory (webMain/commonMain layouts), and both workbox tasks
-        // install workbox-cli into the same npx cache entry, corrupting it
-        // (TAR_ENTRY_ERROR). Everything here is cheap, so serialize the js pipeline
-        // after the wasm one instead of coordinating concurrent writes.
         project.tasks.named(WebTarget.Js.initTaskName).configure { task ->
             task.mustRunAfter(WebTarget.Wasm.initTaskName)
         }
@@ -97,8 +91,6 @@ class ComposePwa : Plugin<Project> {
             .skipWhenEmpty()
     }
 
-    // Makes each web target's processResources depend on its init task, so the files it
-    // deploys take part in that target's resource merge.
     private fun registerInitTasksAsResources(project: Project) {
         project.extensions.configure(KotlinMultiplatformExtension::class.java) { kmpExt ->
             WebTarget.entries.forEach { target ->

@@ -61,7 +61,7 @@ class TargetResourcesDirPathTest {
 
     @Test
     fun `should find index html in commonMain`() {
-        // Arrange: the layout reported in issue #27.
+        // Arrange
         createIndexHtml("commonMain")
 
         // Act & Assert
@@ -104,7 +104,7 @@ class TargetResourcesDirPathTest {
 
     @Test
     fun `should ignore a directory named index html`() {
-        // Arrange: only a directory named index.html, not a file.
+        // Arrange
         projectDir.newFolder("src", "webMain", "resources", "index.html")
 
         // Act & Assert
@@ -113,8 +113,6 @@ class TargetResourcesDirPathTest {
 
     @Test
     fun `should fail listing exactly the searched locations`() {
-        // Arrange: no index.html anywhere.
-
         // Act
         val exception =
             assertFailsWith<GradleException> {

@@ -64,7 +64,7 @@ class PwaAssetConflictsTest {
 
     @Test
     fun `should not look outside the searched directories`() {
-        // Arrange: jsMain is not part of a wasm build.
+        // Arrange
         createAsset("webMain", "registerServiceWorker.js")
         createAsset("jsMain", "registerServiceWorker.js")
 
@@ -88,7 +88,7 @@ class PwaAssetConflictsTest {
 
     @Test
     fun `should name every copy and mark untouched ones safe to delete`() {
-        // Arrange: the state left behind by ComposePWA versions up to 0.7.0-alpha01 (issue #47).
+        // Arrange
         createAsset("webMain", "registerServiceWorker.js")
         createAsset("commonMain", "registerServiceWorker.js", content = "the user's own".toByteArray())
 

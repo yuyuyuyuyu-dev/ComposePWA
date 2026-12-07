@@ -29,16 +29,12 @@ class EnsureNecessaryHtmlTagsTest {
         val result = ensureNecessaryHtmlTags(html)
 
         // Assert
-        // Returning the very same instance is what lets the task skip the write entirely, leaving
-        // the file byte-for-byte unchanged and out of the formatter's way.
         assertSame(html, result)
     }
 
     @Test
     fun `should recognize tags reformatted by a formatter`() {
         // Arrange
-        // Prettier splits long tags across lines; failing to recognize this shape is what
-        // once made the plugin and the formatter rewrite index.html back and forth forever.
         val html =
             """
             <!doctype html>
@@ -156,7 +152,6 @@ class EnsureNecessaryHtmlTagsTest {
         val twice = ensureNecessaryHtmlTags(once)
 
         // Assert
-        // The second run finds both tags already present, so it is a no-op down to the instance.
         assertEquals(once, twice)
         assertSame(once, twice)
     }
@@ -164,7 +159,6 @@ class EnsureNecessaryHtmlTagsTest {
     @Test
     fun `should insert tags using the file's existing line endings`() {
         // Arrange
-        // A CRLF document, e.g. an index.html checked out on Windows.
         val crlf =
             listOf(
                 "<!doctype html>",
@@ -182,8 +176,6 @@ class EnsureNecessaryHtmlTagsTest {
         val result = ensureNecessaryHtmlTags(crlf)
 
         // Assert
-        // The inserted tags must use CRLF like the rest of the file, never a lone LF — otherwise the
-        // service-worker/manifest lines would have different line endings from everything around them.
         assertFalse(
             result.replace("\r\n", "").contains('\n'),
             "an inserted tag introduced a lone LF into a CRLF document",

@@ -1,7 +1,6 @@
 rootProject.name = "web-app"
 
 pluginManagement {
-    // Build the ComposePWA plugin from this repository's source.
     includeBuild("../..")
 
     repositories {

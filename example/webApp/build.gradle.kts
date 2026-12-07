@@ -5,8 +5,6 @@ plugins {
     alias(libs.plugins.composeMultiplatform)
     alias(libs.plugins.composeCompiler)
 
-    // Builds this web app as a PWA. Resolved from the Gradle Plugin Portal, exactly as a
-    // real consumer project would.
     alias(libs.plugins.composePwa)
 }
 

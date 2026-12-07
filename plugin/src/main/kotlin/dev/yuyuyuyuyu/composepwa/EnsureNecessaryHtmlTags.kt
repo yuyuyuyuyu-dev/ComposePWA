@@ -2,15 +2,6 @@ package dev.yuyuyuyuyu.composepwa
 
 import org.jsoup.Jsoup
 
-/**
- * Ensures the service-worker `<script>` and manifest `<link>` exist in the `<head>` of [html],
- * without reformatting the rest of the file.
- *
- * That constraint is the whole point. Tags are detected with Jsoup (so the check is independent of
- * formatting), but a missing one is inserted as raw text rather than via `Document.outerHtml()`,
- * which would re-serialize the entire document in Jsoup's style and fight the user's formatter.
- * When nothing is missing the same [html] instance is returned, so the caller can skip the write.
- */
 internal fun ensureNecessaryHtmlTags(html: String): String {
     val missingTags = missingNecessaryHeadTags(html)
     val closeHeadIndex = html.indexOf("</head>", ignoreCase = true)
@@ -36,7 +27,6 @@ private fun missingNecessaryHeadTags(html: String): List<String> {
     }
 }
 
-/** Indentation of the last non-blank line before `</head>`, used to align the inserted tags. */
 private fun headContentIndent(
     html: String,
     headCloseLineStart: Int,
