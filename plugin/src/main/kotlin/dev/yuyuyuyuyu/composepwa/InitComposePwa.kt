@@ -17,37 +17,17 @@ import java.nio.file.StandardCopyOption
 import java.util.zip.ZipEntry
 import java.util.zip.ZipInputStream
 
-/**
- * Deploys the files one web target's PWA needs in its resources directories:
- * registerServiceWorker.js, manifest.json, and icons/, following four rules:
- *
- * 1. A file already present in two searched directories fails the build with a report
- *    naming every copy — Gradle merges those directories into one page and cannot pick one.
- * 2. A file the project already has is used as is, wherever it lives.
- * 3. A file the sibling target keeps in its own resources directory is mirrored into this
- *    target's own resources directory — copying it into a directory both targets merge
- *    would recreate the very duplicate rule 1 rejects.
- * 4. A file the project has nowhere is created next to index.html, the one location the
- *    project itself has chosen for its page.
- *
- * All steps run sequentially in this one action — instead of one task per file — so
- * ordering constraints (the conflict scan must precede every copy; the icons decision
- * must observe the manifest decision) are plain statement order, not inter-task rules.
- */
 @DisableCachingByDefault(because = "Not worth caching")
 abstract class InitComposePwa : DefaultTask() {
     @get:Internal
     abstract val projectDirectory: DirectoryProperty
 
-    /** Resources directories searched for index.html and existing PWA assets, in order. */
     @get:Input
     abstract val candidateResourcesDirPaths: ListProperty<String>
 
-    /** This target's own source-set resources directory; where sibling-mirrored files go. */
     @get:Input
     abstract val ownResourcesDirPath: Property<String>
 
-    /** The sibling target's own resources directory; a copy there signals a per-target convention. */
     @get:Input
     abstract val siblingResourcesDirPath: Property<String>
 
@@ -68,10 +48,6 @@ abstract class InitComposePwa : DefaultTask() {
             copyBundledFileIfMissing("registerServiceWorker.js", destDir)
         }
 
-        // The bundled icons exist solely to back the bundled manifest.json, which
-        // references them: when the project keeps a manifest.json anywhere (its contents
-        // are never inspected), the bundled manifest is not copied, so the icons are not
-        // either.
         deployDir("manifest.json", candidateDirs, indexHtmlDir)?.let { destDir ->
             if (candidateDirs.none { it.resolve("icons").exists() }) {
                 unzipBundledArchiveIfMissing("icons.zip", targetDirName = "icons", destDir = destDir)
@@ -82,10 +58,6 @@ abstract class InitComposePwa : DefaultTask() {
         ensureNecessaryHtmlTagsIn(indexHtmlDir.resolve("index.html"))
     }
 
-    /**
-     * Where to create the named bundled file, or null when the project already has it
-     * (rules 2-4; rule 1 has already rejected multiple copies).
-     */
     private fun deployDir(
         fileName: String,
         candidateDirs: List<File>,
@@ -107,7 +79,6 @@ abstract class InitComposePwa : DefaultTask() {
         }
     }
 
-    /** Every file this task deploys into resources directories, keyed by its merged relative path. */
     private fun bundledPwaAssets(): Map<String, ByteArray> {
         val assets = linkedMapOf<String, ByteArray>()
         listOf("registerServiceWorker.js", "manifest.json").forEach { fileName ->
@@ -130,7 +101,6 @@ abstract class InitComposePwa : DefaultTask() {
         destDir: File,
     ) {
         val destFile = File(destDir, fileName)
-        // A file the project already has wins over the bundled one.
         if (destFile.exists()) return
         destFile.parentFile?.mkdirs()
         bundledResource(fileName).openStream().use { inputStream ->
@@ -143,7 +113,6 @@ abstract class InitComposePwa : DefaultTask() {
         targetDirName: String,
         destDir: File,
     ) {
-        // An existing directory is never overwritten.
         if (destDir.resolve(targetDirName).exists()) return
         forEachBundledZipEntry(archiveFileName) { entry, zis ->
             writeEntry(zis, entry, destDir)
@@ -186,8 +155,6 @@ abstract class InitComposePwa : DefaultTask() {
         val original = indexHtmlFile.readText(Charsets.UTF_8)
         val updated = ensureNecessaryHtmlTags(original)
 
-        // Only write when a tag was actually added; an already-complete file is left
-        // byte-for-byte untouched so repeated builds don't fight the user's formatter.
         if (updated != original) {
             indexHtmlFile.writeText(updated, Charsets.UTF_8)
         }

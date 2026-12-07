@@ -300,8 +300,6 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      # index-with-pwa-tags.html is the shape a consumer's index.html has from the
-      # second build onwards: the plugin's tags, already reformatted by Prettier.
       - name: Seed an already-tagged, formatter-clean index.html
         run: |
           mkdir -p test-projects/web-app/src/webMain/resources
@@ -311,19 +309,11 @@ jobs:
         working-directory: test-projects/web-app
         run: ../../gradlew initComposePwaForWasm initComposePwaForJs initWorkboxConfigForWasm initWorkboxConfigForJs
 
-      # One side of the fight: the plugin must not rewrite a formatter-clean file that
-      # already has the tags — it has to recognize them in the formatter's shape, not
-      # only in the shape it writes them.
       - name: Verify the plugin left index.html untouched
         run: |
           cmp test-projects/web-app/index-with-pwa-tags.html test-projects/web-app/src/webMain/resources/index.html || { echo '::error::the plugin rewrote an already-tagged index.html'; exit 1; }
           git diff --exit-code
 
-      # The other side: the formatters must find nothing to change in what the plugin just
-      # generated. Every path below is git-ignored, so each tool is named the generated
-      # files explicitly and told to disregard its ignore rules — left to their defaults,
-      # Prettier reads .gitignore and reports the files as clean without reading them, and
-      # ESLint downgrades them to a "File ignored" warning and still exits 0.
       - name: Verify the generated assets do not fight Prettier
         run: |
           npm run prettier -- --check --ignore-path /dev/null \
@@ -436,7 +426,6 @@ jobs:
         with:
           compose-multiplatform: true
 
-      # The committed test app deliberately has no index.html in any source set.
       - name: Build Wasm without an index.html anywhere
         working-directory: test-projects/web-app
         run: |
@@ -481,8 +470,6 @@ jobs:
         with:
           compose-multiplatform: true
 
-      # The layout issue #47 reported: the project's own copy next to index.html, plus an
-      # untouched leftover from an old ComposePWA version in another source set.
       - name: Seed the same PWA asset in two source sets
         run: |
           mkdir -p test-projects/web-app/src/commonMain/resources

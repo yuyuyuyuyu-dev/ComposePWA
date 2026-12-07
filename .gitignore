@@ -2,7 +2,6 @@
 .kotlin
 .gradle
 
-# Node tooling (formatters & linters)
 node_modules/
 **/build/
 xcuserdata
@@ -20,9 +19,6 @@ captures
 !*.xcworkspace/contents.xcworkspacedata
 **/xcshareddata/WorkspaceSettings.xcsettings
 
-# Runtime state of test-projects/web-app: CI copies an index.html template into one
-# source set's resources and the plugin generates its web assets there; nothing under
-# these paths is committed.
 /test-projects/web-app/src/*/resources/
 /test-projects/web-app/workbox-config.cjs
 /test-projects/web-app/workbox-inject-manifest-config.cjs

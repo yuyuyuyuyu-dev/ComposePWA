@@ -6,7 +6,6 @@ end_of_line = lf
 insert_final_newline = true
 trim_trailing_whitespace = true
 
-# Markdown allows trailing spaces for hard line breaks.
 [*.md]
 trim_trailing_whitespace = false
 

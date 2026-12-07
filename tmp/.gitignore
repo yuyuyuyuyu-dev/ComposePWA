@@ -1,4 +1,2 @@
-# General-purpose temporary working directory. This tracked .gitignore is what keeps the
-# otherwise-empty directory in Git; everything else inside it is ignored.
 *
 !.gitignore
