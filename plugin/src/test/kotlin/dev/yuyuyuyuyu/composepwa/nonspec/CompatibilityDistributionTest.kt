@@ -1,6 +1,5 @@
 package dev.yuyuyuyuyu.composepwa.nonspec
 
-import dev.yuyuyuyuyu.composepwa.spec.support.BrowserDistribution
 import dev.yuyuyuyuyu.composepwa.spec.support.WebApp
 import org.gradle.testkit.runner.TaskOutcome
 import org.junit.jupiter.api.io.TempDir
@@ -22,11 +21,11 @@ class CompatibilityDistributionTest {
         webApp.writeIndexHtml(sourceSetName = "webMain")
 
         // Act
-        webApp.build(BrowserDistribution.Compatibility.taskName)
+        webApp.runTasks("composeCompatibilityBrowserDistribution")
 
         // Assert
         val serviceWorker =
-            webApp.distributionDir(distribution = BrowserDistribution.Compatibility).resolve("serviceWorker.js")
+            webApp.outputDirOf(taskName = "composeCompatibilityBrowserDistribution").resolve("serviceWorker.js")
         assertTrue(projectDir.resolve("workbox-config.cjs").isFile)
         assertTrue(serviceWorker.isFile)
         listOf("originWasmWeb-app.js", "originJsWeb-app.js").forEach { app ->
@@ -41,10 +40,10 @@ class CompatibilityDistributionTest {
         webApp.writeIndexHtml(sourceSetName = "webMain")
 
         // Act
-        val result = webApp.build(BrowserDistribution.Compatibility.taskName)
+        val result = webApp.runTasks("composeCompatibilityBrowserDistribution")
 
         // Assert
-        assertEquals(TaskOutcome.SKIPPED, result.task(":${BrowserDistribution.Compatibility.taskName}")?.outcome)
-        assertFalse(projectDir.resolve("build/dist/${BrowserDistribution.Compatibility.directoryName}").exists())
+        assertEquals(TaskOutcome.SKIPPED, result.task(":${"composeCompatibilityBrowserDistribution"}")?.outcome)
+        assertFalse(projectDir.resolve("build/dist/composeWebCompatibility").exists())
     }
 }

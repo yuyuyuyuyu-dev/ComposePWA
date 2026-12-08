@@ -25,7 +25,7 @@ class OwnAssetsSpec {
         webApp.write(relativePath = "src/webMain/resources/icons/own-icon.png", content = "own icon\n")
 
         // Act
-        webApp.build("initComposePwaForWasm")
+        webApp.runTasks("wasmJsBrowserDistribution")
 
         // Assert
         val resources = webApp.resourcesDir(sourceSetName = "webMain")

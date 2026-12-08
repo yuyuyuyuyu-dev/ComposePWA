@@ -1,6 +1,5 @@
 package dev.yuyuyuyuyu.composepwa.spec
 
-import dev.yuyuyuyuyu.composepwa.spec.support.BrowserDistribution
 import dev.yuyuyuyuyu.composepwa.spec.support.WebApp
 import org.junit.jupiter.api.io.TempDir
 import java.io.File
@@ -25,11 +24,11 @@ class SpreadAssetsSpec {
         webApp.write(relativePath = "src/commonMain/resources/icons/own-icon.png", content = "own icon in commonMain\n")
 
         // Act
-        webApp.build(BrowserDistribution.Wasm.taskName)
+        webApp.runTasks("wasmJsBrowserDistribution")
 
         // Assert
         val wasmJsMainResources = webApp.resourcesDir(sourceSetName = "wasmJsMain")
-        val dist = webApp.distributionDir(distribution = BrowserDistribution.Wasm)
+        val dist = webApp.outputDirOf(taskName = "wasmJsBrowserDistribution")
         assertTrue(wasmJsMainResources.resolve("registerServiceWorker.js").isFile)
         assertContains(
             webApp.resourcesDir(sourceSetName = "webMain").resolve("manifest.json").readText(),

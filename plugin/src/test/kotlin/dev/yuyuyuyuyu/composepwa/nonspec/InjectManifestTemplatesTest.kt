@@ -1,11 +1,10 @@
 package dev.yuyuyuyuyu.composepwa.nonspec
 
-import dev.yuyuyuyuyu.composepwa.spec.support.BrowserDistribution
 import dev.yuyuyuyuyu.composepwa.spec.support.WebApp
 import dev.yuyuyuyuyu.composepwa.spec.support.readBundledFile
 import org.junit.jupiter.api.io.TempDir
 import org.junit.jupiter.params.ParameterizedTest
-import org.junit.jupiter.params.provider.EnumSource
+import org.junit.jupiter.params.provider.ValueSource
 import java.io.File
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
@@ -16,15 +15,17 @@ class InjectManifestTemplatesTest {
     @field:TempDir
     lateinit var projectDir: File
 
-    @ParameterizedTest(name = "should build the {0} service worker from the bundled templates")
-    @EnumSource
-    fun `should build the service worker from the bundled templates`(distribution: BrowserDistribution) {
+    @ParameterizedTest(name = "should build the service worker of {0} from the bundled templates")
+    @ValueSource(
+        strings = ["wasmJsBrowserDistribution", "jsBrowserDistribution", "composeCompatibilityBrowserDistribution"],
+    )
+    fun `should build the service worker from the bundled templates`(taskName: String) {
         // Arrange
         val webApp = WebApp.create(projectDir = projectDir, usesInjectManifest = true)
         webApp.writeIndexHtml(sourceSetName = "webMain")
 
         // Act
-        webApp.build(distribution.taskName)
+        webApp.runTasks(taskName)
 
         // Assert
         assertEquals(readBundledFile(fileName = "serviceWorker.js"), projectDir.resolve("serviceWorker.js").readText())
@@ -37,24 +38,26 @@ class InjectManifestTemplatesTest {
             "the generateSW config was created in injectManifest mode",
         )
         assertContains(
-            webApp.distributionDir(distribution = distribution).resolve("serviceWorker.js").readText(),
+            webApp.outputDirOf(taskName = taskName).resolve("serviceWorker.js").readText(),
             "workbox.precaching.precacheAndRoute(",
         )
     }
 
     @ParameterizedTest(name = "should serve the Workbox libraries locally for {0} without precaching them")
-    @EnumSource
-    fun `should serve the Workbox libraries locally without precaching them`(distribution: BrowserDistribution) {
+    @ValueSource(
+        strings = ["wasmJsBrowserDistribution", "jsBrowserDistribution", "composeCompatibilityBrowserDistribution"],
+    )
+    fun `should serve the Workbox libraries locally without precaching them`(taskName: String) {
         // Arrange
         val webApp = WebApp.create(projectDir = projectDir, usesInjectManifest = true)
         webApp.writeIndexHtml(sourceSetName = "webMain")
-        webApp.build(distribution.taskName)
+        webApp.runTasks(taskName)
 
         // Act
-        webApp.build(distribution.taskName)
+        webApp.runTasks(taskName)
 
         // Assert
-        val dist = webApp.distributionDir(distribution = distribution)
+        val dist = webApp.outputDirOf(taskName = taskName)
         listOf("workbox-sw", "workbox-core.prod", "workbox-precaching.prod").forEach { module ->
             assertTrue(dist.resolve("workbox/$module.js").isFile, "workbox/$module.js")
         }

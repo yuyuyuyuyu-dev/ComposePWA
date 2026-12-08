@@ -23,7 +23,7 @@ class IndexHtmlTagsTest {
         webApp.writeIndexHtml(sourceSetName = "webMain")
 
         // Act
-        webApp.build("initComposePwaForWasm")
+        webApp.runTasks("wasmJsBrowserDistribution")
 
         // Assert
         assertEquals(
@@ -68,7 +68,7 @@ class IndexHtmlTagsTest {
         )
 
         // Act
-        webApp.build("initComposePwaForWasm")
+        webApp.runTasks("wasmJsBrowserDistribution")
 
         // Assert
         assertEquals(
@@ -95,7 +95,7 @@ class IndexHtmlTagsTest {
         webApp.writeIndexHtml(sourceSetName = "webMain", html = INDEX_HTML.replace("\n", "\r\n"))
 
         // Act
-        webApp.build("initComposePwaForWasm")
+        webApp.runTasks("wasmJsBrowserDistribution")
 
         // Assert
         val indexHtml = webApp.resourcesDir(sourceSetName = "webMain").resolve("index.html").readText()

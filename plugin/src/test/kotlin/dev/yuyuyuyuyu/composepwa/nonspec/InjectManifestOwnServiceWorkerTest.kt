@@ -1,6 +1,5 @@
 package dev.yuyuyuyuyu.composepwa.nonspec
 
-import dev.yuyuyuyuyu.composepwa.spec.support.BrowserDistribution
 import dev.yuyuyuyuyu.composepwa.spec.support.WebApp
 import org.junit.jupiter.api.io.TempDir
 import java.io.File
@@ -21,7 +20,7 @@ class InjectManifestOwnServiceWorkerTest {
         webApp.write(relativePath = "serviceWorker.js", content = ownServiceWorker)
 
         // Act
-        webApp.build(BrowserDistribution.Wasm.taskName, BrowserDistribution.Js.taskName)
+        webApp.runTasks("wasmJsBrowserDistribution", "jsBrowserDistribution")
 
         // Assert
         assertEquals(
@@ -29,9 +28,9 @@ class InjectManifestOwnServiceWorkerTest {
             projectDir.resolve("serviceWorker.js").readText(),
             "the project's own serviceWorker.js was changed",
         )
-        listOf(BrowserDistribution.Wasm, BrowserDistribution.Js).forEach { distribution ->
+        listOf("wasmJsBrowserDistribution", "jsBrowserDistribution").forEach { taskName ->
             val serviceWorker =
-                webApp.distributionDir(distribution = distribution).resolve("serviceWorker.js").readText()
+                webApp.outputDirOf(taskName = taskName).resolve("serviceWorker.js").readText()
             assertContains(serviceWorker, "// own service worker")
             assertContains(serviceWorker, "\"url\":\"index.html\"")
         }

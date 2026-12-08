@@ -1,6 +1,5 @@
 package dev.yuyuyuyuyu.composepwa.nonspec
 
-import dev.yuyuyuyuyu.composepwa.spec.support.BrowserDistribution
 import dev.yuyuyuyuyu.composepwa.spec.support.WebApp
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
@@ -51,10 +50,10 @@ class PnpmInitTest {
     }
 
     private fun assertBothServiceWorkersWereGenerated(webApp: WebApp) {
-        listOf(BrowserDistribution.Wasm, BrowserDistribution.Js).forEach { distribution ->
+        listOf("wasmJsBrowserDistribution", "jsBrowserDistribution").forEach { taskName ->
             assertTrue(
-                webApp.distributionDir(distribution = distribution).resolve("serviceWorker.js").isFile,
-                "serviceWorker.js for ${distribution.directoryName}",
+                webApp.outputDirOf(taskName = taskName).resolve("serviceWorker.js").isFile,
+                "serviceWorker.js for $taskName",
             )
         }
     }
@@ -69,7 +68,7 @@ class PnpmInitTest {
         webApp.append(relativePath = "gradle.properties", content = "kotlin.js.yarn=false\n")
 
         // Act
-        webApp.build(BrowserDistribution.Wasm.taskName, BrowserDistribution.Js.taskName)
+        webApp.runTasks("wasmJsBrowserDistribution", "jsBrowserDistribution")
 
         // Assert
         assertBothServiceWorkersWereGenerated(webApp = webApp)
@@ -84,9 +83,9 @@ class PnpmInitTest {
         assertPnpmInitWroteTheFieldsThisTestIsAbout()
 
         // Act
-        webApp.build(
-            BrowserDistribution.Wasm.taskName,
-            BrowserDistribution.Js.taskName,
+        webApp.runTasks(
+            "wasmJsBrowserDistribution",
+            "jsBrowserDistribution",
             extraEnvironment = mapOf("SKIP_YARN_COREPACK_CHECK" to "1"),
         )
 

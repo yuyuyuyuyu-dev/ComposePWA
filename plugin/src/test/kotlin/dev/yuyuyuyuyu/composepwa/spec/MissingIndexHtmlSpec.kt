@@ -1,6 +1,5 @@
 package dev.yuyuyuyuyu.composepwa.spec
 
-import dev.yuyuyuyuyu.composepwa.spec.support.BrowserDistribution
 import dev.yuyuyuyuyu.composepwa.spec.support.WebApp
 import org.junit.jupiter.api.io.TempDir
 import java.io.File
@@ -18,7 +17,7 @@ class MissingIndexHtmlSpec {
         val webApp = WebApp.create(projectDir = projectDir)
 
         // Act
-        val result = webApp.buildAndFail(BrowserDistribution.Wasm.taskName)
+        val result = webApp.runTasksExpectingFailure("wasmJsBrowserDistribution")
 
         // Assert
         assertContains(result.output, "ComposePWA needs your web app's index.html")
@@ -37,7 +36,7 @@ class MissingIndexHtmlSpec {
         val webApp = WebApp.create(projectDir = projectDir)
 
         // Act
-        val result = webApp.buildAndFail(BrowserDistribution.Js.taskName)
+        val result = webApp.runTasksExpectingFailure("jsBrowserDistribution")
 
         // Assert
         assertContains(result.output, "ComposePWA needs your web app's index.html")

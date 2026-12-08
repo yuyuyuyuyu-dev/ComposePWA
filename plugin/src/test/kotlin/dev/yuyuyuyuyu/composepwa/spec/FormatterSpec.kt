@@ -38,12 +38,7 @@ class FormatterSpec {
                 .associate { it.relativeTo(projectDir).path to it.readText() }
 
         // Act
-        webApp.build(
-            "initComposePwaForWasm",
-            "initComposePwaForJs",
-            "initWorkboxConfigForWasm",
-            "initWorkboxConfigForJs",
-        )
+        webApp.runTasks("wasmJsBrowserDistribution", "jsBrowserDistribution")
 
         // Assert
         projectFilesBeforeBuild.forEach { (relativePath, contentBeforeBuild) ->

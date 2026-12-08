@@ -1,6 +1,5 @@
 package dev.yuyuyuyuyu.composepwa.spec
 
-import dev.yuyuyuyuyu.composepwa.spec.support.BrowserDistribution
 import dev.yuyuyuyuyu.composepwa.spec.support.WebApp
 import org.junit.jupiter.api.io.TempDir
 import org.junit.jupiter.params.ParameterizedTest
@@ -15,21 +14,26 @@ class IndexHtmlLocationSpec {
     lateinit var projectDir: File
 
     @ParameterizedTest(name = "should put the PWA files next to index.html in {0}")
-    @CsvSource("webMain, Wasm", "wasmJsMain, Wasm", "jsMain, Js", "commonMain, Wasm")
+    @CsvSource(
+        "webMain, wasmJsBrowserDistribution",
+        "wasmJsMain, wasmJsBrowserDistribution",
+        "jsMain, jsBrowserDistribution",
+        "commonMain, wasmJsBrowserDistribution",
+    )
     fun `should put the PWA files next to index html`(
         sourceSetName: String,
-        distribution: BrowserDistribution,
+        taskName: String,
     ) {
         // Arrange
         val webApp = WebApp.create(projectDir = projectDir)
         webApp.writeIndexHtml(sourceSetName = sourceSetName)
 
         // Act
-        webApp.build(distribution.taskName)
+        webApp.runTasks(taskName)
 
         // Assert
         val resources = webApp.resourcesDir(sourceSetName = sourceSetName)
-        assertTrue(webApp.distributionDir(distribution = distribution).resolve("serviceWorker.js").isFile)
+        assertTrue(webApp.outputDirOf(taskName = taskName).resolve("serviceWorker.js").isFile)
         assertTrue(resources.resolve("manifest.json").isFile)
         assertTrue(resources.resolve("registerServiceWorker.js").isFile)
         assertTrue(resources.resolve("icons/icon-192x192.png").isFile)

@@ -1,6 +1,5 @@
 package dev.yuyuyuyuyu.composepwa.spec
 
-import dev.yuyuyuyuyu.composepwa.spec.support.BrowserDistribution
 import dev.yuyuyuyuyu.composepwa.spec.support.WebApp
 import org.junit.jupiter.api.io.TempDir
 import java.io.File
@@ -29,7 +28,7 @@ class CrossTargetCreationSpec {
         webApp.write(relativePath = "src/wasmJsMain/resources/icons/icon-192x192.png", content = "wasm-specific icon\n")
 
         // Act
-        webApp.build(BrowserDistribution.Wasm.taskName, BrowserDistribution.Js.taskName)
+        webApp.runTasks("wasmJsBrowserDistribution", "jsBrowserDistribution")
 
         // Assert
         val jsMainResources = webApp.resourcesDir(sourceSetName = "jsMain")
@@ -45,21 +44,21 @@ class CrossTargetCreationSpec {
             "wasm-specific",
         )
         assertContains(
-            webApp.distributionDir(distribution = BrowserDistribution.Wasm).resolve("manifest.json").readText(),
+            webApp.outputDirOf(taskName = "wasmJsBrowserDistribution").resolve("manifest.json").readText(),
             "wasm-specific manifest",
         )
         assertFalse(
             webApp
-                .distributionDir(distribution = BrowserDistribution.Js)
+                .outputDirOf(taskName = "jsBrowserDistribution")
                 .resolve("manifest.json")
                 .readText()
                 .contains("wasm-specific"),
             "the js page was built with the wasm-specific manifest",
         )
-        listOf(BrowserDistribution.Wasm, BrowserDistribution.Js).forEach { distribution ->
+        listOf("wasmJsBrowserDistribution", "jsBrowserDistribution").forEach { taskName ->
             assertTrue(
-                webApp.distributionDir(distribution = distribution).resolve("serviceWorker.js").isFile,
-                "serviceWorker.js for ${distribution.directoryName}",
+                webApp.outputDirOf(taskName = taskName).resolve("serviceWorker.js").isFile,
+                "serviceWorker.js for $taskName",
             )
         }
     }

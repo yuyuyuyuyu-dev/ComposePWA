@@ -1,10 +1,9 @@
 package dev.yuyuyuyuyu.composepwa.spec
 
-import dev.yuyuyuyuyu.composepwa.spec.support.BrowserDistribution
 import dev.yuyuyuyuyu.composepwa.spec.support.WebApp
 import org.junit.jupiter.api.io.TempDir
 import org.junit.jupiter.params.ParameterizedTest
-import org.junit.jupiter.params.provider.EnumSource
+import org.junit.jupiter.params.provider.CsvSource
 import java.io.File
 import kotlin.test.assertContains
 import kotlin.test.assertFalse
@@ -15,19 +14,22 @@ class PwaBuildSpec {
     lateinit var projectDir: File
 
     @ParameterizedTest(name = "should build {0} as a PWA")
-    @EnumSource(names = ["Wasm", "Js"])
-    fun `should build each target as a PWA`(distribution: BrowserDistribution) {
+    @CsvSource("Wasm, wasmJsBrowserDistribution", "Js, jsBrowserDistribution")
+    fun `should build each target as a PWA`(
+        targetName: String,
+        taskName: String,
+    ) {
         // Arrange
         val webApp = WebApp.create(projectDir = projectDir)
         webApp.writeIndexHtml(sourceSetName = "webMain")
 
         // Act
-        webApp.build(distribution.taskName)
+        webApp.runTasks(taskName)
 
         // Assert
         val resources = webApp.resourcesDir(sourceSetName = "webMain")
-        val dist = webApp.distributionDir(distribution = distribution)
-        assertTrue(dist.resolve("serviceWorker.js").isFile)
+        val dist = webApp.outputDirOf(taskName = taskName)
+        assertTrue(dist.resolve("serviceWorker.js").isFile, "no service worker was built for $targetName")
         assertTrue(projectDir.resolve("workbox-config.cjs").isFile)
         assertTrue(resources.resolve("manifest.json").isFile)
         assertTrue(resources.resolve("registerServiceWorker.js").isFile)

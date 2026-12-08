@@ -1,6 +1,5 @@
 package dev.yuyuyuyuyu.composepwa.spec
 
-import dev.yuyuyuyuyu.composepwa.spec.support.BrowserDistribution
 import dev.yuyuyuyuyu.composepwa.spec.support.WebApp
 import dev.yuyuyuyuyu.composepwa.spec.support.readBundledFile
 import org.junit.jupiter.api.io.TempDir
@@ -29,7 +28,7 @@ class DuplicatedAssetsSpec {
         )
 
         // Act
-        val result = webApp.buildAndFail(BrowserDistribution.Wasm.taskName)
+        val result = webApp.runTasksExpectingFailure("wasmJsBrowserDistribution")
 
         // Assert
         val outputLines = result.output.lines()

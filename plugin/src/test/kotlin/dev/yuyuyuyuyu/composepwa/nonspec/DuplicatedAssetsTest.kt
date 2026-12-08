@@ -1,6 +1,5 @@
 package dev.yuyuyuyuyu.composepwa.nonspec
 
-import dev.yuyuyuyuyu.composepwa.spec.support.BrowserDistribution
 import dev.yuyuyuyuyu.composepwa.spec.support.WebApp
 import org.junit.jupiter.api.io.TempDir
 import java.io.File
@@ -31,7 +30,7 @@ class DuplicatedAssetsTest {
         )
 
         // Act
-        val result = webApp.buildAndFail(BrowserDistribution.Wasm.taskName)
+        val result = webApp.runTasksExpectingFailure("wasmJsBrowserDistribution")
 
         // Assert
         assertContains(result.output, "registerServiceWorker.js is in:")

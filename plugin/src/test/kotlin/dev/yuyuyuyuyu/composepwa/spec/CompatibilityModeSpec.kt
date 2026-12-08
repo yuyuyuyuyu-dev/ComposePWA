@@ -1,6 +1,5 @@
 package dev.yuyuyuyuyu.composepwa.spec
 
-import dev.yuyuyuyuyu.composepwa.spec.support.BrowserDistribution
 import dev.yuyuyuyuyu.composepwa.spec.support.WebApp
 import org.junit.jupiter.api.io.TempDir
 import java.io.File
@@ -18,10 +17,10 @@ class CompatibilityModeSpec {
         webApp.writeIndexHtml(sourceSetName = "webMain")
 
         // Act
-        webApp.build(BrowserDistribution.Compatibility.taskName)
+        webApp.runTasks("composeCompatibilityBrowserDistribution")
 
         // Assert
-        val dist = webApp.distributionDir(distribution = BrowserDistribution.Compatibility)
+        val dist = webApp.outputDirOf(taskName = "composeCompatibilityBrowserDistribution")
         assertTrue(dist.resolve("serviceWorker.js").isFile)
     }
 }

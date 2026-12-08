@@ -12,8 +12,8 @@ class WebApp private constructor(
 ) {
     fun resourcesDir(sourceSetName: String): File = projectDir.resolve("src/$sourceSetName/resources")
 
-    fun distributionDir(distribution: BrowserDistribution): File =
-        projectDir.resolve("build/dist/${distribution.directoryName}/productionExecutable")
+    fun outputDirOf(taskName: String): File =
+        projectDir.resolve("build/dist/${distributionDirNames.getValue(taskName)}/productionExecutable")
 
     fun writeIndexHtml(
         sourceSetName: String,
@@ -36,12 +36,12 @@ class WebApp private constructor(
         projectDir.resolve(relativePath).apply { parentFile.mkdirs() }.appendText(content)
     }
 
-    fun build(
+    fun runTasks(
         vararg taskNames: String,
         extraEnvironment: Map<String, String> = emptyMap(),
     ): BuildResult = runner(taskNames = taskNames, extraEnvironment = extraEnvironment).build()
 
-    fun buildAndFail(vararg taskNames: String): BuildResult = runner(taskNames = taskNames).buildAndFail()
+    fun runTasksExpectingFailure(vararg taskNames: String): BuildResult = runner(taskNames = taskNames).buildAndFail()
 
     private fun runner(
         taskNames: Array<out String>,
@@ -58,6 +58,13 @@ class WebApp private constructor(
     }
 
     companion object {
+        private val distributionDirNames =
+            mapOf(
+                "wasmJsBrowserDistribution" to "wasmJs",
+                "jsBrowserDistribution" to "js",
+                "composeCompatibilityBrowserDistribution" to "composeWebCompatibility",
+            )
+
         private val pluginUnderTestRepository = System.getProperty("composePwa.pluginUnderTestRepository")
         private val composePwaVersion = System.getProperty("composePwa.version")
 

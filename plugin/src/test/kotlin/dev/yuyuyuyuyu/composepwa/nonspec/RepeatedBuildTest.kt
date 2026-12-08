@@ -1,6 +1,5 @@
 package dev.yuyuyuyuyu.composepwa.nonspec
 
-import dev.yuyuyuyuyu.composepwa.spec.support.BrowserDistribution
 import dev.yuyuyuyuyu.composepwa.spec.support.WebApp
 import org.junit.jupiter.api.io.TempDir
 import java.io.File
@@ -23,12 +22,11 @@ class RepeatedBuildTest {
         // Arrange
         val webApp = WebApp.create(projectDir = projectDir)
         webApp.writeIndexHtml(sourceSetName = "webMain")
-        val taskNames = BrowserDistribution.entries.map { it.taskName }.toTypedArray()
-        webApp.build(*taskNames)
+        webApp.runTasks("wasmJsBrowserDistribution", "jsBrowserDistribution", "composeCompatibilityBrowserDistribution")
         val projectFilesAfterFirstBuild = projectFiles()
 
         // Act
-        webApp.build(*taskNames)
+        webApp.runTasks("wasmJsBrowserDistribution", "jsBrowserDistribution", "composeCompatibilityBrowserDistribution")
 
         // Assert
         assertEquals(projectFilesAfterFirstBuild.keys, projectFiles().keys)

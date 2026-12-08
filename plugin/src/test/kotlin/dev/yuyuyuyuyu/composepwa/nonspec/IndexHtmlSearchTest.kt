@@ -1,6 +1,5 @@
 package dev.yuyuyuyuyu.composepwa.nonspec
 
-import dev.yuyuyuyuyu.composepwa.spec.support.BrowserDistribution
 import dev.yuyuyuyuyu.composepwa.spec.support.WebApp
 import org.junit.jupiter.api.io.TempDir
 import org.junit.jupiter.params.ParameterizedTest
@@ -14,9 +13,9 @@ class IndexHtmlSearchTest {
     lateinit var projectDir: File
 
     @ParameterizedTest(name = "should not use the index.html in {1} for {0}")
-    @CsvSource("Wasm, jsMain", "Js, wasmJsMain")
+    @CsvSource("wasmJsBrowserDistribution, jsMain", "jsBrowserDistribution, wasmJsMain")
     fun `should not use the other target's index html`(
-        distribution: BrowserDistribution,
+        taskName: String,
         otherTargetSourceSetName: String,
     ) {
         // Arrange
@@ -24,7 +23,7 @@ class IndexHtmlSearchTest {
         webApp.writeIndexHtml(sourceSetName = otherTargetSourceSetName)
 
         // Act
-        val result = webApp.buildAndFail(distribution.taskName)
+        val result = webApp.runTasksExpectingFailure(taskName)
 
         // Assert
         assertContains(result.output, "ComposePWA needs your web app's index.html")
