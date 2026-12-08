@@ -1,4 +1,5 @@
 [versions]
+archunit = "1.5.1"
 detekt = "1.23.8"
 gradlePluginPublish = "2.2.1"
 jsoup = "1.24.1"
@@ -12,6 +13,7 @@ vanniktechMavenPublish = "0.37.0"
 versionCatalogUpdate = "1.1.2"
 
 [libraries]
+archunit = { module = "com.tngtech.archunit:archunit", version.ref = "archunit" }
 jsoup = { module = "org.jsoup:jsoup", version.ref = "jsoup" }
 junit-bom = { module = "org.junit:junit-bom", version.ref = "junit" }
 junit-jupiter = { module = "org.junit.jupiter:junit-jupiter" }
