@@ -33,7 +33,11 @@ class RepeatedBuildTest {
         // Assert
         assertEquals(projectFilesAfterFirstBuild.keys, projectFiles().keys)
         projectFilesAfterFirstBuild.forEach { (relativePath, contentAfterFirstBuild) ->
-            assertEquals(contentAfterFirstBuild, projectFiles().getValue(relativePath), "the second build rewrote $relativePath")
+            assertEquals(
+                contentAfterFirstBuild,
+                projectFiles().getValue(relativePath),
+                "the second build rewrote $relativePath",
+            )
         }
     }
 }

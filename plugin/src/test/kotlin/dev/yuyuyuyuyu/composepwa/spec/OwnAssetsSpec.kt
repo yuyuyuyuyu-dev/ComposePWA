@@ -18,7 +18,10 @@ class OwnAssetsSpec {
         val webApp = WebApp.create(projectDir = projectDir)
         webApp.writeIndexHtml(sourceSetName = "webMain")
         webApp.write(relativePath = "src/webMain/resources/manifest.json", content = "{ \"name\": \"own manifest\" }\n")
-        webApp.write(relativePath = "src/webMain/resources/registerServiceWorker.js", content = "// own service worker registration\n")
+        webApp.write(
+            relativePath = "src/webMain/resources/registerServiceWorker.js",
+            content = "// own service worker registration\n",
+        )
         webApp.write(relativePath = "src/webMain/resources/icons/own-icon.png", content = "own icon\n")
 
         // Act

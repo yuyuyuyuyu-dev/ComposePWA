@@ -32,16 +32,19 @@ class InjectManifestTemplatesTest {
             readBundledFile(fileName = "workbox-inject-manifest-config.cjs"),
             projectDir.resolve("workbox-inject-manifest-config.cjs").readText(),
         )
-        assertFalse(projectDir.resolve("workbox-config.cjs").exists(), "the generateSW config was created in injectManifest mode")
+        assertFalse(
+            projectDir.resolve("workbox-config.cjs").exists(),
+            "the generateSW config was created in injectManifest mode",
+        )
         assertContains(
             webApp.distributionDir(distribution = distribution).resolve("serviceWorker.js").readText(),
             "workbox.precaching.precacheAndRoute(",
         )
     }
 
-    @ParameterizedTest(name = "should serve the Workbox libraries next to the {0} service worker without precaching them")
+    @ParameterizedTest(name = "should serve the Workbox libraries locally for {0} without precaching them")
     @EnumSource
-    fun `should serve the Workbox libraries next to the service worker without precaching them`(distribution: BrowserDistribution) {
+    fun `should serve the Workbox libraries locally without precaching them`(distribution: BrowserDistribution) {
         // Arrange
         val webApp = WebApp.create(projectDir = projectDir, usesInjectManifest = true)
         webApp.writeIndexHtml(sourceSetName = "webMain")

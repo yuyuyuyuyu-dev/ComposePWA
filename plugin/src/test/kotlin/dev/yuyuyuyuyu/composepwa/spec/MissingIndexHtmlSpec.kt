@@ -25,7 +25,10 @@ class MissingIndexHtmlSpec {
         listOf("webMain", "wasmJsMain", "commonMain").forEach { sourceSetName ->
             assertContains(result.output, "src/$sourceSetName/resources/index.html")
         }
-        assertFalse(result.output.contains("src/jsMain/resources/index.html"), "a wasm build must not search the js target source set")
+        assertFalse(
+            result.output.contains("src/jsMain/resources/index.html"),
+            "a wasm build must not search the js target source set",
+        )
     }
 
     @Test
@@ -41,6 +44,9 @@ class MissingIndexHtmlSpec {
         listOf("webMain", "jsMain", "commonMain").forEach { sourceSetName ->
             assertContains(result.output, "src/$sourceSetName/resources/index.html")
         }
-        assertFalse(result.output.contains("src/wasmJsMain/resources/index.html"), "a js build must not search the wasm target source set")
+        assertFalse(
+            result.output.contains("src/wasmJsMain/resources/index.html"),
+            "a js build must not search the wasm target source set",
+        )
     }
 }

@@ -41,11 +41,11 @@ class WebApp private constructor(
         extraEnvironment: Map<String, String> = emptyMap(),
     ): BuildResult = runner(taskNames = taskNames, extraEnvironment = extraEnvironment).build()
 
-    fun buildAndFail(vararg taskNames: String): BuildResult = runner(taskNames = taskNames, extraEnvironment = emptyMap()).buildAndFail()
+    fun buildAndFail(vararg taskNames: String): BuildResult = runner(taskNames = taskNames).buildAndFail()
 
     private fun runner(
         taskNames: Array<out String>,
-        extraEnvironment: Map<String, String>,
+        extraEnvironment: Map<String, String> = emptyMap(),
     ): GradleRunner {
         val runner =
             GradleRunner

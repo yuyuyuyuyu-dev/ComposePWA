@@ -18,7 +18,10 @@ class SpreadAssetsSpec {
         // Arrange
         val webApp = WebApp.create(projectDir = projectDir)
         webApp.writeIndexHtml(sourceSetName = "wasmJsMain")
-        webApp.write(relativePath = "src/webMain/resources/manifest.json", content = "{ \"name\": \"own manifest in webMain\" }\n")
+        webApp.write(
+            relativePath = "src/webMain/resources/manifest.json",
+            content = "{ \"name\": \"own manifest in webMain\" }\n",
+        )
         webApp.write(relativePath = "src/commonMain/resources/icons/own-icon.png", content = "own icon in commonMain\n")
 
         // Act
@@ -28,7 +31,10 @@ class SpreadAssetsSpec {
         val wasmJsMainResources = webApp.resourcesDir(sourceSetName = "wasmJsMain")
         val dist = webApp.distributionDir(distribution = BrowserDistribution.Wasm)
         assertTrue(wasmJsMainResources.resolve("registerServiceWorker.js").isFile)
-        assertContains(webApp.resourcesDir(sourceSetName = "webMain").resolve("manifest.json").readText(), "own manifest in webMain")
+        assertContains(
+            webApp.resourcesDir(sourceSetName = "webMain").resolve("manifest.json").readText(),
+            "own manifest in webMain",
+        )
         assertFalse(wasmJsMainResources.resolve("manifest.json").exists())
         assertFalse(wasmJsMainResources.resolve("icons").exists())
         assertContains(dist.resolve("manifest.json").readText(), "own manifest in webMain")

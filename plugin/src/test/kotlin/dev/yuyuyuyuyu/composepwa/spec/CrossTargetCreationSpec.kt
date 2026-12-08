@@ -22,7 +22,10 @@ class CrossTargetCreationSpec {
             relativePath = "src/wasmJsMain/resources/registerServiceWorker.js",
             content = "// wasm-specific service worker registration\n",
         )
-        webApp.write(relativePath = "src/wasmJsMain/resources/manifest.json", content = "{ \"name\": \"wasm-specific manifest\" }\n")
+        webApp.write(
+            relativePath = "src/wasmJsMain/resources/manifest.json",
+            content = "{ \"name\": \"wasm-specific manifest\" }\n",
+        )
         webApp.write(relativePath = "src/wasmJsMain/resources/icons/icon-192x192.png", content = "wasm-specific icon\n")
 
         // Act

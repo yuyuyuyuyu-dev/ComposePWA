@@ -16,10 +16,19 @@ class DuplicatedAssetsTest {
         // Arrange
         val webApp = WebApp.create(projectDir = projectDir)
         webApp.writeIndexHtml(sourceSetName = "webMain")
-        webApp.write(relativePath = "src/webMain/resources/registerServiceWorker.js", content = "// own service worker registration\n")
-        webApp.write(relativePath = "src/commonMain/resources/registerServiceWorker.js", content = "// own service worker registration\n")
+        webApp.write(
+            relativePath = "src/webMain/resources/registerServiceWorker.js",
+            content = "// own service worker registration\n",
+        )
+        webApp.write(
+            relativePath = "src/commonMain/resources/registerServiceWorker.js",
+            content = "// own service worker registration\n",
+        )
         webApp.write(relativePath = "src/webMain/resources/manifest.json", content = "{ \"name\": \"own manifest\" }\n")
-        webApp.write(relativePath = "src/wasmJsMain/resources/manifest.json", content = "{ \"name\": \"own manifest\" }\n")
+        webApp.write(
+            relativePath = "src/wasmJsMain/resources/manifest.json",
+            content = "{ \"name\": \"own manifest\" }\n",
+        )
 
         // Act
         val result = webApp.buildAndFail(BrowserDistribution.Wasm.taskName)

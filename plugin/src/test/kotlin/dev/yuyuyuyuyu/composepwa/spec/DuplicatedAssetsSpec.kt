@@ -19,7 +19,10 @@ class DuplicatedAssetsSpec {
         // Arrange
         val webApp = WebApp.create(projectDir = projectDir)
         webApp.writeIndexHtml(sourceSetName = "commonMain")
-        webApp.write(relativePath = "src/commonMain/resources/registerServiceWorker.js", content = "// own service worker registration\n")
+        webApp.write(
+            relativePath = "src/commonMain/resources/registerServiceWorker.js",
+            content = "// own service worker registration\n",
+        )
         webApp.write(
             relativePath = "src/webMain/resources/registerServiceWorker.js",
             content = readBundledFile(fileName = "registerServiceWorker.js"),

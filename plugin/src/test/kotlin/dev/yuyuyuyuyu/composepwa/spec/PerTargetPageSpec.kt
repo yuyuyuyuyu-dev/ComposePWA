@@ -33,14 +33,20 @@ class PerTargetPageSpec {
         listOf("wasmJsMain", "jsMain").forEach { sourceSetName ->
             val resources = webApp.resourcesDir(sourceSetName = sourceSetName)
             assertTrue(resources.resolve("manifest.json").isFile, "manifest.json in $sourceSetName")
-            assertTrue(resources.resolve("registerServiceWorker.js").isFile, "registerServiceWorker.js in $sourceSetName")
+            assertTrue(
+                resources.resolve("registerServiceWorker.js").isFile,
+                "registerServiceWorker.js in $sourceSetName",
+            )
             assertTrue(resources.resolve("icons/icon-192x192.png").isFile, "icons in $sourceSetName")
             val indexHtml = resources.resolve("index.html").readText()
             assertContains(indexHtml, "registerServiceWorker.js")
             assertContains(indexHtml, "manifest.json")
         }
         listOf("webMain", "commonMain").forEach { sourceSetName ->
-            assertFalse(webApp.resourcesDir(sourceSetName = sourceSetName).exists(), "files were generated into $sourceSetName")
+            assertFalse(
+                webApp.resourcesDir(sourceSetName = sourceSetName).exists(),
+                "files were generated into $sourceSetName",
+            )
         }
     }
 }

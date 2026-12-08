@@ -25,7 +25,8 @@ class CompatibilityDistributionTest {
         webApp.build(BrowserDistribution.Compatibility.taskName)
 
         // Assert
-        val serviceWorker = webApp.distributionDir(distribution = BrowserDistribution.Compatibility).resolve("serviceWorker.js")
+        val serviceWorker =
+            webApp.distributionDir(distribution = BrowserDistribution.Compatibility).resolve("serviceWorker.js")
         assertTrue(projectDir.resolve("workbox-config.cjs").isFile)
         assertTrue(serviceWorker.isFile)
         listOf("originWasmWeb-app.js", "originJsWeb-app.js").forEach { app ->

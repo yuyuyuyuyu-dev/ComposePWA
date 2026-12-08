@@ -38,11 +38,20 @@ class FormatterSpec {
                 .associate { it.relativeTo(projectDir).path to it.readText() }
 
         // Act
-        webApp.build("initComposePwaForWasm", "initComposePwaForJs", "initWorkboxConfigForWasm", "initWorkboxConfigForJs")
+        webApp.build(
+            "initComposePwaForWasm",
+            "initComposePwaForJs",
+            "initWorkboxConfigForWasm",
+            "initWorkboxConfigForJs",
+        )
 
         // Assert
         projectFilesBeforeBuild.forEach { (relativePath, contentBeforeBuild) ->
-            assertEquals(contentBeforeBuild, projectDir.resolve(relativePath).readText(), "the plugin rewrote $relativePath")
+            assertEquals(
+                contentBeforeBuild,
+                projectDir.resolve(relativePath).readText(),
+                "the plugin rewrote $relativePath",
+            )
         }
         runTool(
             toolName = "prettier",
