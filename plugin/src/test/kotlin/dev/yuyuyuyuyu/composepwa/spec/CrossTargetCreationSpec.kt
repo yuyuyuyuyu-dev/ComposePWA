@@ -44,21 +44,24 @@ class CrossTargetCreationSpec {
             "wasm-specific",
         )
         assertContains(
-            webApp.outputDirOf(taskName = "wasmJsBrowserDistribution").resolve("manifest.json").readText(),
+            projectDir.resolve("build/dist/wasmJs/productionExecutable").resolve("manifest.json").readText(),
             "wasm-specific manifest",
         )
         assertFalse(
-            webApp
-                .outputDirOf(taskName = "jsBrowserDistribution")
+            projectDir
+                .resolve("build/dist/js/productionExecutable")
                 .resolve("manifest.json")
                 .readText()
                 .contains("wasm-specific"),
             "the js page was built with the wasm-specific manifest",
         )
-        listOf("wasmJsBrowserDistribution", "jsBrowserDistribution").forEach { taskName ->
+        listOf(
+            "build/dist/wasmJs/productionExecutable",
+            "build/dist/js/productionExecutable",
+        ).forEach { outputDirPath ->
             assertTrue(
-                webApp.outputDirOf(taskName = taskName).resolve("serviceWorker.js").isFile,
-                "serviceWorker.js for $taskName",
+                projectDir.resolve(outputDirPath).resolve("serviceWorker.js").isFile,
+                "serviceWorker.js in $outputDirPath",
             )
         }
     }

@@ -14,10 +14,14 @@ class InjectManifestSpec {
     lateinit var projectDir: File
 
     @ParameterizedTest(name = "should build {0} as a PWA with injectManifest")
-    @CsvSource("Wasm, wasmJsBrowserDistribution", "Js, jsBrowserDistribution")
+    @CsvSource(
+        "Wasm, wasmJsBrowserDistribution, build/dist/wasmJs/productionExecutable",
+        "Js, jsBrowserDistribution, build/dist/js/productionExecutable",
+    )
     fun `should build each target as a PWA with injectManifest`(
         targetName: String,
         taskName: String,
+        outputDirPath: String,
     ) {
         // Arrange
         val webApp = WebApp.create(projectDir = projectDir, usesInjectManifest = true)
@@ -27,7 +31,7 @@ class InjectManifestSpec {
         webApp.runTasks(taskName)
 
         // Assert
-        val serviceWorker = webApp.outputDirOf(taskName = taskName).resolve("serviceWorker.js")
+        val serviceWorker = projectDir.resolve(outputDirPath).resolve("serviceWorker.js")
         assertTrue(projectDir.resolve("serviceWorker.js").isFile)
         assertTrue(projectDir.resolve("workbox-inject-manifest-config.cjs").isFile)
         assertTrue(serviceWorker.isFile, "no service worker was built for $targetName")

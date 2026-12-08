@@ -49,11 +49,14 @@ class PnpmInitTest {
         )
     }
 
-    private fun assertBothServiceWorkersWereGenerated(webApp: WebApp) {
-        listOf("wasmJsBrowserDistribution", "jsBrowserDistribution").forEach { taskName ->
+    private fun assertBothServiceWorkersWereGenerated() {
+        listOf(
+            "build/dist/wasmJs/productionExecutable",
+            "build/dist/js/productionExecutable",
+        ).forEach { outputDirPath ->
             assertTrue(
-                webApp.outputDirOf(taskName = taskName).resolve("serviceWorker.js").isFile,
-                "serviceWorker.js for $taskName",
+                projectDir.resolve(outputDirPath).resolve("serviceWorker.js").isFile,
+                "serviceWorker.js in $outputDirPath",
             )
         }
     }
@@ -71,7 +74,7 @@ class PnpmInitTest {
         webApp.runTasks("wasmJsBrowserDistribution", "jsBrowserDistribution")
 
         // Assert
-        assertBothServiceWorkersWereGenerated(webApp = webApp)
+        assertBothServiceWorkersWereGenerated()
     }
 
     @Test
@@ -90,6 +93,6 @@ class PnpmInitTest {
         )
 
         // Assert
-        assertBothServiceWorkersWereGenerated(webApp = webApp)
+        assertBothServiceWorkersWereGenerated()
     }
 }

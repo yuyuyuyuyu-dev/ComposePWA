@@ -23,10 +23,13 @@ class PerTargetPageSpec {
         webApp.runTasks("wasmJsBrowserDistribution", "jsBrowserDistribution")
 
         // Assert
-        listOf("wasmJsBrowserDistribution", "jsBrowserDistribution").forEach { taskName ->
+        listOf(
+            "build/dist/wasmJs/productionExecutable",
+            "build/dist/js/productionExecutable",
+        ).forEach { outputDirPath ->
             assertTrue(
-                webApp.outputDirOf(taskName = taskName).resolve("serviceWorker.js").isFile,
-                "serviceWorker.js for $taskName",
+                projectDir.resolve(outputDirPath).resolve("serviceWorker.js").isFile,
+                "serviceWorker.js in $outputDirPath",
             )
         }
         listOf("wasmJsMain", "jsMain").forEach { sourceSetName ->

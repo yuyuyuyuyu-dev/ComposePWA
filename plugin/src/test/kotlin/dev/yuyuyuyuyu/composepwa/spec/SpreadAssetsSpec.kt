@@ -28,7 +28,7 @@ class SpreadAssetsSpec {
 
         // Assert
         val wasmJsMainResources = webApp.resourcesDir(sourceSetName = "wasmJsMain")
-        val dist = webApp.outputDirOf(taskName = "wasmJsBrowserDistribution")
+        val dist = projectDir.resolve("build/dist/wasmJs/productionExecutable")
         assertTrue(wasmJsMainResources.resolve("registerServiceWorker.js").isFile)
         assertContains(
             webApp.resourcesDir(sourceSetName = "webMain").resolve("manifest.json").readText(),

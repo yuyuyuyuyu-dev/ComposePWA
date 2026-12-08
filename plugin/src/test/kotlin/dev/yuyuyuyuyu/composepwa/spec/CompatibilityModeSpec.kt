@@ -20,7 +20,7 @@ class CompatibilityModeSpec {
         webApp.runTasks("composeCompatibilityBrowserDistribution")
 
         // Assert
-        val dist = webApp.outputDirOf(taskName = "composeCompatibilityBrowserDistribution")
+        val dist = projectDir.resolve("build/dist/composeWebCompatibility/productionExecutable")
         assertTrue(dist.resolve("serviceWorker.js").isFile)
     }
 }

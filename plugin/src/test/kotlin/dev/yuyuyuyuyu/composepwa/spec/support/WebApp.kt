@@ -12,9 +12,6 @@ class WebApp private constructor(
 ) {
     fun resourcesDir(sourceSetName: String): File = projectDir.resolve("src/$sourceSetName/resources")
 
-    fun outputDirOf(taskName: String): File =
-        projectDir.resolve("build/dist/${distributionDirNames.getValue(taskName)}/productionExecutable")
-
     fun writeIndexHtml(
         sourceSetName: String,
         html: String = INDEX_HTML,
@@ -58,13 +55,6 @@ class WebApp private constructor(
     }
 
     companion object {
-        private val distributionDirNames =
-            mapOf(
-                "wasmJsBrowserDistribution" to "wasmJs",
-                "jsBrowserDistribution" to "js",
-                "composeCompatibilityBrowserDistribution" to "composeWebCompatibility",
-            )
-
         private val pluginUnderTestRepository = System.getProperty("composePwa.pluginUnderTestRepository")
         private val composePwaVersion = System.getProperty("composePwa.version")
 

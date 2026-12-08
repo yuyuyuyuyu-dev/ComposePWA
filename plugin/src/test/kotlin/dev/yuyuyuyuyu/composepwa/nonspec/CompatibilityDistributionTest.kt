@@ -25,7 +25,7 @@ class CompatibilityDistributionTest {
 
         // Assert
         val serviceWorker =
-            webApp.outputDirOf(taskName = "composeCompatibilityBrowserDistribution").resolve("serviceWorker.js")
+            projectDir.resolve("build/dist/composeWebCompatibility/productionExecutable").resolve("serviceWorker.js")
         assertTrue(projectDir.resolve("workbox-config.cjs").isFile)
         assertTrue(serviceWorker.isFile)
         listOf("originWasmWeb-app.js", "originJsWeb-app.js").forEach { app ->

@@ -15,14 +15,15 @@ class IndexHtmlLocationSpec {
 
     @ParameterizedTest(name = "should put the PWA files next to index.html in {0}")
     @CsvSource(
-        "webMain, wasmJsBrowserDistribution",
-        "wasmJsMain, wasmJsBrowserDistribution",
-        "jsMain, jsBrowserDistribution",
-        "commonMain, wasmJsBrowserDistribution",
+        "webMain, wasmJsBrowserDistribution, build/dist/wasmJs/productionExecutable",
+        "wasmJsMain, wasmJsBrowserDistribution, build/dist/wasmJs/productionExecutable",
+        "jsMain, jsBrowserDistribution, build/dist/js/productionExecutable",
+        "commonMain, wasmJsBrowserDistribution, build/dist/wasmJs/productionExecutable",
     )
     fun `should put the PWA files next to index html`(
         sourceSetName: String,
         taskName: String,
+        outputDirPath: String,
     ) {
         // Arrange
         val webApp = WebApp.create(projectDir = projectDir)
@@ -33,7 +34,7 @@ class IndexHtmlLocationSpec {
 
         // Assert
         val resources = webApp.resourcesDir(sourceSetName = sourceSetName)
-        assertTrue(webApp.outputDirOf(taskName = taskName).resolve("serviceWorker.js").isFile)
+        assertTrue(projectDir.resolve(outputDirPath).resolve("serviceWorker.js").isFile)
         assertTrue(resources.resolve("manifest.json").isFile)
         assertTrue(resources.resolve("registerServiceWorker.js").isFile)
         assertTrue(resources.resolve("icons/icon-192x192.png").isFile)
