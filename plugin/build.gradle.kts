@@ -23,15 +23,7 @@ version = (findProperty("version") as String?)
     ?.takeIf { it.isNotBlank() && it != "unspecified" }
     ?: "0.0.0-SNAPSHOT"
 
-val functionalTest =
-    sourceSets.create("functionalTest") {
-        compileClasspath += sourceSets.main.get().output
-        runtimeClasspath += sourceSets.main.get().output
-    }
-
 gradlePlugin {
-    testSourceSets(functionalTest)
-
     website = "https://github.com/yuyuyuyuyu-dev/ComposePWA#readme"
     vcsUrl = "https://github.com/yuyuyuyuyu-dev/ComposePWA"
 
@@ -56,16 +48,16 @@ dependencies {
 
     compileOnly(libs.kotlin.gradlePlugin)
 
-    "functionalTestImplementation"(platform(libs.junit.bom))
-    "functionalTestImplementation"(libs.junit.jupiter)
-    "functionalTestImplementation"(libs.kotlin.test.junit5)
-    "functionalTestImplementation"(libs.kotlinx.serialization.json)
-    "functionalTestRuntimeOnly"(libs.junit.platformLauncher)
+    testImplementation(platform(libs.junit.bom))
+    testImplementation(libs.junit.jupiter)
+    testImplementation(libs.kotlin.test.junit5)
+    testImplementation(libs.kotlinx.serialization.json)
+    testRuntimeOnly(libs.junit.platformLauncher)
 }
 
-val functionalTestRepository =
+val pluginUnderTestRepository =
     layout.buildDirectory
-        .dir("functional-test-repository")
+        .dir("plugin-under-test-repository")
         .get()
         .asFile
         .toURI()
@@ -73,29 +65,21 @@ val functionalTestRepository =
 publishing {
     repositories {
         maven {
-            name = "functionalTest"
-            url = functionalTestRepository
+            name = "pluginUnderTest"
+            url = pluginUnderTestRepository
         }
     }
 }
 
-val functionalTestTask =
-    tasks.register<Test>("functionalTest") {
-        group = "verification"
-        testClassesDirs = functionalTest.output.classesDirs
-        classpath = functionalTest.runtimeClasspath
-        useJUnitPlatform()
-        maxParallelForks = (Runtime.getRuntime().availableProcessors() / 4).coerceAtLeast(1)
-        dependsOn("publishAllPublicationsToFunctionalTestRepository")
-        systemProperty("composePwa.functionalTestRepository", functionalTestRepository.toString())
-        systemProperty("composePwa.version", version.toString())
-        systemProperty("composePwa.npmToolingDirectory", rootDir.absolutePath)
-        systemProperty("composePwa.testKitRoot", temporaryDir.resolve("test-kits").absolutePath)
-        inputs.files(rootDir.resolve("package-lock.json"), rootDir.resolve("eslint.config.mjs"))
-    }
-
-tasks.check {
-    dependsOn(functionalTestTask)
+tasks.test {
+    useJUnitPlatform()
+    maxParallelForks = (Runtime.getRuntime().availableProcessors() / 4).coerceAtLeast(1)
+    dependsOn("publishAllPublicationsToPluginUnderTestRepository")
+    systemProperty("composePwa.pluginUnderTestRepository", pluginUnderTestRepository.toString())
+    systemProperty("composePwa.version", version.toString())
+    systemProperty("composePwa.npmToolingDirectory", rootDir.absolutePath)
+    systemProperty("composePwa.testKitRoot", temporaryDir.resolve("test-kits").absolutePath)
+    inputs.files(rootDir.resolve("package-lock.json"), rootDir.resolve("eslint.config.mjs"))
 }
 
 mavenPublishing {

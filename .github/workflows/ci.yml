@@ -78,8 +78,8 @@ jobs:
       - name: Lint workflows with actionlint
         uses: raven-actions/actionlint@v2
 
-  functional-test:
-    name: Functional tests (${{ matrix.package }})
+  test:
+    name: Tests (${{ matrix.package }})
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -105,8 +105,8 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Run the functional tests
-        run: ./gradlew :plugin:functionalTest --tests 'dev.yuyuyuyuyu.composepwa.${{ matrix.package }}.*'
+      - name: Run the tests
+        run: ./gradlew :plugin:test --tests 'dev.yuyuyuyuyu.composepwa.${{ matrix.package }}.*'
 
   specs:
     name: Specs

@@ -58,7 +58,7 @@ class WebApp private constructor(
     }
 
     companion object {
-        private val functionalTestRepository = System.getProperty("composePwa.functionalTestRepository")
+        private val pluginUnderTestRepository = System.getProperty("composePwa.pluginUnderTestRepository")
         private val composePwaVersion = System.getProperty("composePwa.version")
 
         private val testKitDirLock: Pair<File, FileLock> by lazy { lockUnusedTestKitDir() }
@@ -102,7 +102,7 @@ class WebApp private constructor(
 
             pluginManagement {
                 repositories {
-                    maven("$functionalTestRepository")
+                    maven("$pluginUnderTestRepository")
                     mavenCentral()
                     gradlePluginPortal()
                 }
