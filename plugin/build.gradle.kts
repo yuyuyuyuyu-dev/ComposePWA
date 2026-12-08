@@ -56,11 +56,6 @@ dependencies {
 
     compileOnly(libs.kotlin.gradlePlugin)
 
-    testImplementation(platform(libs.junit.bom))
-    testImplementation(libs.junit.jupiter)
-    testImplementation(libs.kotlin.test.junit5)
-    testRuntimeOnly(libs.junit.platformLauncher)
-
     "functionalTestImplementation"(platform(libs.junit.bom))
     "functionalTestImplementation"(libs.junit.jupiter)
     "functionalTestImplementation"(libs.kotlin.test.junit5)
@@ -82,10 +77,6 @@ publishing {
             url = functionalTestRepository
         }
     }
-}
-
-tasks.test {
-    useJUnitPlatform()
 }
 
 val functionalTestTask =
