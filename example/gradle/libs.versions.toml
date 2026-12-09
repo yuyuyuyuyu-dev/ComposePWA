@@ -4,7 +4,7 @@ composeMultiplatform = "1.13.0"
 composePwa = "0.7.0"
 junit = "4.13.2"
 kotlin = "2.5.0"
-kotlin-wrappers = "2026.12.0"
+kotlin-wrappers = "2026.12.1"
 material3 = "1.13.0"
 
 [libraries]
