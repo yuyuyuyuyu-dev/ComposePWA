@@ -1,13 +1,12 @@
 package dev.yuyuyuyuyu.composepwa.spec
 
-import dev.yuyuyuyuyu.composepwa.spec.support.INDEX_HTML_WITH_PWA_TAGS
 import dev.yuyuyuyuyu.composepwa.spec.support.WebApp
 import org.junit.jupiter.api.io.TempDir
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-class FormatterSpec {
+class FormattersAndLintersSpec {
     @field:TempDir
     lateinit var projectDir: File
 
@@ -23,36 +22,27 @@ class FormatterSpec {
                 .redirectErrorStream(true)
                 .start()
         val output = process.inputStream.bufferedReader().readText()
-        assertEquals(0, process.waitFor(), "$toolName rejected the generated files:\n$output")
+        assertEquals(0, process.waitFor(), "$toolName rejected the files:\n$output")
     }
 
+    private fun projectFiles(): Map<String, String> =
+        projectDir
+            .walk()
+            .onEnter { it.name !in setOf("build", ".gradle", ".kotlin") }
+            .filter { it.isFile }
+            .associate { it.relativeTo(projectDir).path to it.readText() }
+
     @Test
-    fun `should not fight the formatter`() {
+    fun `should not fight formatters or linters`() {
         // Arrange
         val webApp = WebApp.create(projectDir = projectDir)
-        webApp.writeIndexHtml(sourceSetName = "webMain", html = INDEX_HTML_WITH_PWA_TAGS)
-        val projectFilesBeforeBuild =
-            projectDir
-                .walk()
-                .filter { it.isFile }
-                .associate { it.relativeTo(projectDir).path to it.readText() }
-
-        // Act
+        webApp.writeIndexHtml(sourceSetName = "webMain")
         webApp.runTasks("wasmJsBrowserDistribution", "jsBrowserDistribution")
-
-        // Assert
-        projectFilesBeforeBuild.forEach { (relativePath, contentBeforeBuild) ->
-            assertEquals(
-                contentBeforeBuild,
-                projectDir.resolve(relativePath).readText(),
-                "the plugin rewrote $relativePath",
-            )
-        }
         runTool(
             toolName = "prettier",
             arguments =
                 listOf(
-                    "--check",
+                    "--write",
                     "--ignore-path",
                     "/dev/null",
                     "src/webMain/resources/index.html",
@@ -61,6 +51,20 @@ class FormatterSpec {
                     "workbox-config.cjs",
                 ),
         )
+        val formattedProjectFiles = projectFiles()
+
+        // Act
+        webApp.runTasks("wasmJsBrowserDistribution", "jsBrowserDistribution")
+
+        // Assert
+        assertEquals(formattedProjectFiles.keys, projectFiles().keys)
+        formattedProjectFiles.forEach { (relativePath, formattedContent) ->
+            assertEquals(
+                formattedContent,
+                projectDir.resolve(relativePath).readText(),
+                "the build rewrote $relativePath",
+            )
+        }
         runTool(
             toolName = "eslint",
             arguments =
