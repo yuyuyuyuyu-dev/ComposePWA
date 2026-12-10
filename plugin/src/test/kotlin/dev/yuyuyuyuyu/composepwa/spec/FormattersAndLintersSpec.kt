@@ -5,6 +5,7 @@ import org.junit.jupiter.api.io.TempDir
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 class FormattersAndLintersSpec {
     @field:TempDir
@@ -15,14 +16,18 @@ class FormattersAndLintersSpec {
     private fun runTool(
         toolName: String,
         arguments: List<String>,
-    ) {
+    ): Result<String> {
         val process =
             ProcessBuilder(listOf(npmToolingDirectory.resolve("node_modules/.bin/$toolName").path) + arguments)
                 .directory(projectDir)
                 .redirectErrorStream(true)
                 .start()
         val output = process.inputStream.bufferedReader().readText()
-        assertEquals(0, process.waitFor(), "$toolName rejected the files:\n$output")
+        return if (process.waitFor() == 0) {
+            Result.success(output)
+        } else {
+            Result.failure(IllegalStateException("$toolName rejected the files:\n$output"))
+        }
     }
 
     private fun projectFiles(): Map<String, String> =
@@ -50,7 +55,7 @@ class FormattersAndLintersSpec {
                     "src/webMain/resources/registerServiceWorker.js",
                     "workbox-config.cjs",
                 ),
-        )
+        ).getOrThrow()
         val formattedProjectFiles = projectFiles()
 
         // Act
@@ -65,20 +70,23 @@ class FormattersAndLintersSpec {
                 "the build rewrote $relativePath",
             )
         }
-        runTool(
-            toolName = "eslint",
-            arguments =
-                listOf(
-                    "--config",
-                    npmToolingDirectory.resolve("eslint.config.mjs").path,
-                    "--no-ignore",
-                    "--max-warnings",
-                    "0",
-                    "src/webMain/resources/manifest.json",
-                    "src/webMain/resources/registerServiceWorker.js",
-                    "workbox-config.cjs",
-                ),
-        )
-        runTool(toolName = "htmlhint", arguments = listOf("src/webMain/resources/index.html"))
+        val eslintResult =
+            runTool(
+                toolName = "eslint",
+                arguments =
+                    listOf(
+                        "--config",
+                        npmToolingDirectory.resolve("eslint.config.mjs").path,
+                        "--no-ignore",
+                        "--max-warnings",
+                        "0",
+                        "src/webMain/resources/manifest.json",
+                        "src/webMain/resources/registerServiceWorker.js",
+                        "workbox-config.cjs",
+                    ),
+            )
+        assertTrue(eslintResult.isSuccess, eslintResult.exceptionOrNull()?.message)
+        val htmlhintResult = runTool(toolName = "htmlhint", arguments = listOf("src/webMain/resources/index.html"))
+        assertTrue(htmlhintResult.isSuccess, htmlhintResult.exceptionOrNull()?.message)
     }
 }
