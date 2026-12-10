@@ -21,6 +21,4 @@ captures
 
 /test-projects/web-app/src/*/resources/
 /test-projects/web-app/workbox-config.cjs
-/test-projects/web-app/workbox-inject-manifest-config.cjs
-/test-projects/web-app/serviceWorker.js
 /test-projects/web-app/kotlin-js-store/

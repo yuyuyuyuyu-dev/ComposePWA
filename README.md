@@ -23,11 +23,9 @@ So, I built this plugin.
 ## What it does
 
 When you run the `wasmJsBrowserDistribution`, `jsBrowserDistribution`, or `composeCompatibilityBrowserDistribution` task, this plugin does everything needed to turn your web app into a PWA.
-Before the build, it automatically creates the required but missing resource files and config file, and adds the necessary tags to your `index.html`.
-After the build, it creates the service worker.
-The resource files are `manifest.json`, `registerServiceWorker.js`, and `icons/*`, and they are created next to your `index.html`.
-The config file is `workbox-config.cjs`, and it is created directly in the project directory.
-The service worker has to be recreated on every build, so it is generated directly in the build output directory.
+Before the build, it adds what a PWA needs but your project is missing: the web app manifest, the icons, the script that registers the service worker, and the Workbox config file.
+It also adds the tags that load the manifest and the script to your `index.html`.
+After the build, it creates the service worker in the build output.
 
 ## How to use
 
@@ -79,11 +77,12 @@ Your PWA will be generated in `webApp/build/dist/wasmJs/productionExecutable`, `
 
 ### How to customize
 
-You can edit the following files to customize your PWA:
+The plugin creates these files when your project is missing them:
 
-- `workbox-config.cjs`
-- `manifest.json` (next to your `index.html` by default)
-- `icons/*` (next to your `index.html` by default)
+- `manifest.json`, `registerServiceWorker.js`, and `icons/*`, next to your `index.html` by default
+- `workbox-config.cjs`, directly in the project directory
+
+To customize your PWA, edit `workbox-config.cjs`, `manifest.json`, or `icons/*`.
 
 To build the service worker with Workbox's `injectManifest` mode instead of `generateSW`, add this to `build.gradle.kts`:
 

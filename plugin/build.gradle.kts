@@ -48,8 +48,39 @@ dependencies {
 
     compileOnly(libs.kotlin.gradlePlugin)
 
-    testImplementation(libs.kotlin.test)
-    testImplementation(libs.junit)
+    testImplementation(platform(libs.junit.bom))
+    testImplementation(libs.junit.jupiter)
+    testImplementation(libs.kotlin.test.junit5)
+    testImplementation(libs.archunit)
+    testImplementation(libs.kotlinx.serialization.json)
+    testRuntimeOnly(libs.junit.platformLauncher)
+}
+
+val pluginUnderTestRepository =
+    layout.buildDirectory
+        .dir("plugin-under-test-repository")
+        .get()
+        .asFile
+        .toURI()
+
+publishing {
+    repositories {
+        maven {
+            name = "pluginUnderTest"
+            url = pluginUnderTestRepository
+        }
+    }
+}
+
+tasks.test {
+    useJUnitPlatform()
+    maxParallelForks = (Runtime.getRuntime().availableProcessors() / 4).coerceAtLeast(1)
+    dependsOn("publishAllPublicationsToPluginUnderTestRepository")
+    systemProperty("composePwa.pluginUnderTestRepository", pluginUnderTestRepository.toString())
+    systemProperty("composePwa.version", version.toString())
+    systemProperty("composePwa.npmToolingDirectory", rootDir.absolutePath)
+    systemProperty("composePwa.testKitRoot", temporaryDir.resolve("test-kits").absolutePath)
+    inputs.files(rootDir.resolve("package-lock.json"), rootDir.resolve("eslint.config.mjs"))
 }
 
 mavenPublishing {
