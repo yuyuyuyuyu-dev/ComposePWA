@@ -22,7 +22,7 @@ jobs:
     with:
       compose-multiplatform: true
 
-  plugin-resources:
+  lint-plugin-resources:
     name: ${{ matrix.name }}
     runs-on: ubuntu-latest
     permissions:
