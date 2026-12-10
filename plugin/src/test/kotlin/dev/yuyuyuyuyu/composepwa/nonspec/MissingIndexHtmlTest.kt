@@ -1,4 +1,4 @@
-package dev.yuyuyuyuyu.composepwa.spec
+package dev.yuyuyuyuyu.composepwa.nonspec
 
 import dev.yuyuyuyuyu.composepwa.spec.support.WebApp
 import org.junit.jupiter.api.io.TempDir
@@ -7,7 +7,7 @@ import kotlin.test.Test
 import kotlin.test.assertContains
 import kotlin.test.assertFalse
 
-class MissingIndexHtmlSpec {
+class MissingIndexHtmlTest {
     @field:TempDir
     lateinit var projectDir: File
 
