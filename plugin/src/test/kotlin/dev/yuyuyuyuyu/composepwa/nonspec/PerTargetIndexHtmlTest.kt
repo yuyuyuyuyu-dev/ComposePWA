@@ -1,4 +1,4 @@
-package dev.yuyuyuyuyu.composepwa.spec
+package dev.yuyuyuyuyu.composepwa.nonspec
 
 import dev.yuyuyuyuyu.composepwa.spec.support.WebApp
 import dev.yuyuyuyuyu.composepwa.spec.support.readBundledFile
@@ -12,12 +12,12 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-class PerTargetPageSpec {
+class PerTargetIndexHtmlTest {
     @field:TempDir
     lateinit var projectDir: File
 
     @Test
-    fun `should build each per-target page as a PWA`() {
+    fun `should turn each target's own index html into a PWA`() {
         // Arrange
         val webApp = WebApp.create(projectDir = projectDir)
         webApp.writeIndexHtml(sourceSetName = "wasmJsMain")
