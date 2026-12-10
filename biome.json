@@ -6,6 +6,6 @@
 		"useIgnoreFile": true
 	},
 	"files": {
-		"includes": ["**", "!example", "!plugin/src/main/resources"]
+		"includes": ["**", "!example", "!src/main/resources"]
 	}
 }

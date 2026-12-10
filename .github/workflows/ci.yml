@@ -32,9 +32,9 @@ jobs:
       matrix:
         include:
           - name: Prettier (plugin resources)
-            command: npm run prettier -- --check plugin/src/main/resources
+            command: npm run prettier -- --check src/main/resources
           - name: ESLint (plugin resources)
-            command: npm run eslint -- plugin/src/main/resources
+            command: npm run eslint -- src/main/resources
     steps:
       - name: Clone Repository
         uses: actions/checkout@v7
@@ -91,7 +91,7 @@ jobs:
         run: npm ci
 
       - name: Run the tests
-        run: ./gradlew :plugin:test --tests 'dev.yuyuyuyuyu.composepwa.${{ matrix.package }}.*'
+        run: ./gradlew test --tests 'dev.yuyuyuyuyu.composepwa.${{ matrix.package }}.*'
 
   test-no-unexpected-changes:
     name: should change nothing outside the project but the build tools' caches while building ${{ matrix.target-name }}
