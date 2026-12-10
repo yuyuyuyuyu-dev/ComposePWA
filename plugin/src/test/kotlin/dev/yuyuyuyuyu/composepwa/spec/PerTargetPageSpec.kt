@@ -54,8 +54,11 @@ class PerTargetPageSpec {
                 message = "icons in $sourceSetName",
             )
             val indexHtml = resources.resolve("index.html").readText()
-            assertContains(charSequence = indexHtml, other = "registerServiceWorker.js")
-            assertContains(charSequence = indexHtml, other = "manifest.json")
+            assertContains(
+                charSequence = indexHtml,
+                other = """<script type="application/javascript" src="registerServiceWorker.js"></script>""",
+            )
+            assertContains(charSequence = indexHtml, other = """<link rel="manifest" href="manifest.json">""")
         }
         listOf("webMain", "commonMain").forEach { sourceSetName ->
             assertFalse(

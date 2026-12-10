@@ -52,8 +52,11 @@ class IndexHtmlLocationSpec {
             actual = resources.resolve("icons/icon-192x192.png").readBytes(),
         )
         val indexHtml = resources.resolve("index.html").readText()
-        assertContains(charSequence = indexHtml, other = "registerServiceWorker.js")
-        assertContains(charSequence = indexHtml, other = "manifest.json")
+        assertContains(
+            charSequence = indexHtml,
+            other = """<script type="application/javascript" src="registerServiceWorker.js"></script>""",
+        )
+        assertContains(charSequence = indexHtml, other = """<link rel="manifest" href="manifest.json">""")
         listOf("webMain", "wasmJsMain", "jsMain", "commonMain").minus(sourceSetName).forEach { otherSourceSetName ->
             assertFalse(
                 actual = webApp.resourcesDir(sourceSetName = otherSourceSetName).exists(),
