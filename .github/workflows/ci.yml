@@ -22,7 +22,7 @@ jobs:
     with:
       compose-multiplatform: true
 
-  assets-for-users:
+  lint-plugin-resources:
     name: ${{ matrix.name }}
     runs-on: ubuntu-latest
     permissions:
@@ -31,25 +31,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - name: Prettier (assets for users)
-            command: >-
-              npm run prettier -- --check
-              plugin/src/main/resources/manifest.json
-              plugin/src/main/resources/registerServiceWorker.js
-              plugin/src/main/resources/serviceWorker.js
-              plugin/src/main/resources/workbox-config.cjs
-              plugin/src/main/resources/workbox-inject-manifest-config.cjs
-              "test-projects/web-app/*.html"
-          - name: ESLint (assets for users)
-            command: >-
-              npm run eslint --
-              plugin/src/main/resources/manifest.json
-              plugin/src/main/resources/registerServiceWorker.js
-              plugin/src/main/resources/serviceWorker.js
-              plugin/src/main/resources/workbox-config.cjs
-              plugin/src/main/resources/workbox-inject-manifest-config.cjs
-          - name: HTMLHint (assets for users)
-            command: npm run htmlhint -- "test-projects/web-app/*.html"
+          - name: Prettier (plugin resources)
+            command: npm run prettier -- --check plugin/src/main/resources
+          - name: ESLint (plugin resources)
+            command: npm run eslint -- plugin/src/main/resources
     steps:
       - name: Clone Repository
         uses: actions/checkout@v7

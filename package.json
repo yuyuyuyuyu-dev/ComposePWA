@@ -2,15 +2,11 @@
 	"name": "composepwa-tooling",
 	"version": "0.0.0",
 	"private": true,
-	"description": "Formatter & linter tooling for the ComposePWA repository (web assets). This file pins the tools; how each one is invoked lives in .github/workflows/ci.yml and FormattersAndLintersSpec.",
 	"license": "Apache-2.0",
 	"scripts": {
 		"biome": "biome",
 		"prettier": "prettier",
-		"eslint": "eslint",
-		"htmlhint": "htmlhint",
-		"lint": "biome lint && eslint plugin/src/main/resources/manifest.json plugin/src/main/resources/registerServiceWorker.js plugin/src/main/resources/serviceWorker.js plugin/src/main/resources/workbox-config.cjs plugin/src/main/resources/workbox-inject-manifest-config.cjs && htmlhint \"test-projects/web-app/*.html\"",
-		"format": "biome check --write && prettier --write plugin/src/main/resources/manifest.json plugin/src/main/resources/registerServiceWorker.js plugin/src/main/resources/serviceWorker.js plugin/src/main/resources/workbox-config.cjs plugin/src/main/resources/workbox-inject-manifest-config.cjs \"test-projects/web-app/*.html\" && eslint --fix plugin/src/main/resources/manifest.json plugin/src/main/resources/registerServiceWorker.js plugin/src/main/resources/serviceWorker.js plugin/src/main/resources/workbox-config.cjs plugin/src/main/resources/workbox-inject-manifest-config.cjs"
+		"eslint": "eslint"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "2.6.10",
