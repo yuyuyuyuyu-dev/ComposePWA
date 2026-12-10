@@ -34,17 +34,17 @@ class IndexHtmlLocationSpec {
 
         // Assert
         val resources = webApp.resourcesDir(sourceSetName = sourceSetName)
-        assertTrue(projectDir.resolve(outputDirPath).resolve("serviceWorker.js").isFile)
-        assertTrue(resources.resolve("manifest.json").isFile)
-        assertTrue(resources.resolve("registerServiceWorker.js").isFile)
-        assertTrue(resources.resolve("icons/icon-192x192.png").isFile)
+        assertTrue(actual = projectDir.resolve(outputDirPath).resolve("serviceWorker.js").isFile)
+        assertTrue(actual = resources.resolve("manifest.json").isFile)
+        assertTrue(actual = resources.resolve("registerServiceWorker.js").isFile)
+        assertTrue(actual = resources.resolve("icons/icon-192x192.png").isFile)
         val indexHtml = resources.resolve("index.html").readText()
-        assertContains(indexHtml, "registerServiceWorker.js")
-        assertContains(indexHtml, "manifest.json")
+        assertContains(charSequence = indexHtml, other = "registerServiceWorker.js")
+        assertContains(charSequence = indexHtml, other = "manifest.json")
         listOf("webMain", "wasmJsMain", "jsMain", "commonMain").minus(sourceSetName).forEach { otherSourceSetName ->
             assertFalse(
-                webApp.resourcesDir(sourceSetName = otherSourceSetName).exists(),
-                "files were generated into $otherSourceSetName",
+                actual = webApp.resourcesDir(sourceSetName = otherSourceSetName).exists(),
+                message = "files were generated into $otherSourceSetName",
             )
         }
     }

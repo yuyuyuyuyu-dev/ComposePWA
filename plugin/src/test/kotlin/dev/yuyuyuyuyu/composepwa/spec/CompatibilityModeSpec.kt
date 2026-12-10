@@ -21,6 +21,6 @@ class CompatibilityModeSpec {
 
         // Assert
         val dist = projectDir.resolve("build/dist/composeWebCompatibility/productionExecutable")
-        assertTrue(dist.resolve("serviceWorker.js").isFile)
+        assertTrue(actual = dist.resolve("serviceWorker.js").isFile)
     }
 }

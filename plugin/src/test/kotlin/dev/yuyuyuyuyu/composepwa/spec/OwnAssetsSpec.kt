@@ -29,9 +29,12 @@ class OwnAssetsSpec {
 
         // Assert
         val resources = webApp.resourcesDir(sourceSetName = "webMain")
-        assertContains(resources.resolve("manifest.json").readText(), "own manifest")
-        assertContains(resources.resolve("registerServiceWorker.js").readText(), "own service worker registration")
-        assertTrue(resources.resolve("icons/own-icon.png").isFile)
-        assertFalse(resources.resolve("icons/icon-192x192.png").exists())
+        assertContains(charSequence = resources.resolve("manifest.json").readText(), other = "own manifest")
+        assertContains(
+            charSequence = resources.resolve("registerServiceWorker.js").readText(),
+            other = "own service worker registration",
+        )
+        assertTrue(actual = resources.resolve("icons/own-icon.png").isFile)
+        assertFalse(actual = resources.resolve("icons/icon-192x192.png").exists())
     }
 }

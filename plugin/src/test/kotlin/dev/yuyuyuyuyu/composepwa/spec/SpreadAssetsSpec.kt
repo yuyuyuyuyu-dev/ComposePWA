@@ -29,16 +29,16 @@ class SpreadAssetsSpec {
         // Assert
         val wasmJsMainResources = webApp.resourcesDir(sourceSetName = "wasmJsMain")
         val dist = projectDir.resolve("build/dist/wasmJs/productionExecutable")
-        assertTrue(wasmJsMainResources.resolve("registerServiceWorker.js").isFile)
+        assertTrue(actual = wasmJsMainResources.resolve("registerServiceWorker.js").isFile)
         assertContains(
-            webApp.resourcesDir(sourceSetName = "webMain").resolve("manifest.json").readText(),
-            "own manifest in webMain",
+            charSequence = webApp.resourcesDir(sourceSetName = "webMain").resolve("manifest.json").readText(),
+            other = "own manifest in webMain",
         )
-        assertFalse(wasmJsMainResources.resolve("manifest.json").exists())
-        assertFalse(wasmJsMainResources.resolve("icons").exists())
-        assertContains(dist.resolve("manifest.json").readText(), "own manifest in webMain")
-        assertContains(dist.resolve("icons/own-icon.png").readText(), "own icon in commonMain")
-        assertTrue(dist.resolve("registerServiceWorker.js").isFile)
-        assertTrue(dist.resolve("serviceWorker.js").isFile)
+        assertFalse(actual = wasmJsMainResources.resolve("manifest.json").exists())
+        assertFalse(actual = wasmJsMainResources.resolve("icons").exists())
+        assertContains(charSequence = dist.resolve("manifest.json").readText(), other = "own manifest in webMain")
+        assertContains(charSequence = dist.resolve("icons/own-icon.png").readText(), other = "own icon in commonMain")
+        assertTrue(actual = dist.resolve("registerServiceWorker.js").isFile)
+        assertTrue(actual = dist.resolve("serviceWorker.js").isFile)
     }
 }

@@ -20,13 +20,13 @@ class MissingIndexHtmlSpec {
         val result = webApp.runTasksExpectingFailure("wasmJsBrowserDistribution")
 
         // Assert
-        assertContains(result.output, "ComposePWA needs your web app's index.html")
+        assertContains(charSequence = result.output, other = "ComposePWA needs your web app's index.html")
         listOf("webMain", "wasmJsMain", "commonMain").forEach { sourceSetName ->
-            assertContains(result.output, "src/$sourceSetName/resources/index.html")
+            assertContains(charSequence = result.output, other = "src/$sourceSetName/resources/index.html")
         }
         assertFalse(
-            result.output.contains("src/jsMain/resources/index.html"),
-            "a wasm build must not search the js target source set",
+            actual = result.output.contains("src/jsMain/resources/index.html"),
+            message = "a wasm build must not search the js target source set",
         )
     }
 
@@ -39,13 +39,13 @@ class MissingIndexHtmlSpec {
         val result = webApp.runTasksExpectingFailure("jsBrowserDistribution")
 
         // Assert
-        assertContains(result.output, "ComposePWA needs your web app's index.html")
+        assertContains(charSequence = result.output, other = "ComposePWA needs your web app's index.html")
         listOf("webMain", "jsMain", "commonMain").forEach { sourceSetName ->
-            assertContains(result.output, "src/$sourceSetName/resources/index.html")
+            assertContains(charSequence = result.output, other = "src/$sourceSetName/resources/index.html")
         }
         assertFalse(
-            result.output.contains("src/wasmJsMain/resources/index.html"),
-            "a js build must not search the wasm target source set",
+            actual = result.output.contains("src/wasmJsMain/resources/index.html"),
+            message = "a js build must not search the wasm target source set",
         )
     }
 }

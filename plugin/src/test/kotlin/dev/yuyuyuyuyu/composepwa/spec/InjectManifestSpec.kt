@@ -32,11 +32,14 @@ class InjectManifestSpec {
 
         // Assert
         val serviceWorker = projectDir.resolve(outputDirPath).resolve("serviceWorker.js")
-        assertTrue(projectDir.resolve("serviceWorker.js").isFile)
-        assertTrue(projectDir.resolve("workbox-inject-manifest-config.cjs").isFile)
-        assertTrue(serviceWorker.isFile, "no service worker was built for $targetName")
+        assertTrue(actual = projectDir.resolve("serviceWorker.js").isFile)
+        assertTrue(actual = projectDir.resolve("workbox-inject-manifest-config.cjs").isFile)
+        assertTrue(actual = serviceWorker.isFile, message = "no service worker was built for $targetName")
         val builtServiceWorker = serviceWorker.readText()
-        assertFalse(builtServiceWorker.contains("self.__WB_MANIFEST"), "the precache list was not injected")
-        assertContains(builtServiceWorker, "\"url\":\"index.html\"")
+        assertFalse(
+            actual = builtServiceWorker.contains("self.__WB_MANIFEST"),
+            message = "the precache list was not injected",
+        )
+        assertContains(charSequence = builtServiceWorker, other = "\"url\":\"index.html\"")
     }
 }

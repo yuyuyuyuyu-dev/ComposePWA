@@ -28,26 +28,26 @@ class PerTargetPageSpec {
             "build/dist/js/productionExecutable",
         ).forEach { outputDirPath ->
             assertTrue(
-                projectDir.resolve(outputDirPath).resolve("serviceWorker.js").isFile,
-                "serviceWorker.js in $outputDirPath",
+                actual = projectDir.resolve(outputDirPath).resolve("serviceWorker.js").isFile,
+                message = "serviceWorker.js in $outputDirPath",
             )
         }
         listOf("wasmJsMain", "jsMain").forEach { sourceSetName ->
             val resources = webApp.resourcesDir(sourceSetName = sourceSetName)
-            assertTrue(resources.resolve("manifest.json").isFile, "manifest.json in $sourceSetName")
+            assertTrue(actual = resources.resolve("manifest.json").isFile, message = "manifest.json in $sourceSetName")
             assertTrue(
-                resources.resolve("registerServiceWorker.js").isFile,
-                "registerServiceWorker.js in $sourceSetName",
+                actual = resources.resolve("registerServiceWorker.js").isFile,
+                message = "registerServiceWorker.js in $sourceSetName",
             )
-            assertTrue(resources.resolve("icons/icon-192x192.png").isFile, "icons in $sourceSetName")
+            assertTrue(actual = resources.resolve("icons/icon-192x192.png").isFile, message = "icons in $sourceSetName")
             val indexHtml = resources.resolve("index.html").readText()
-            assertContains(indexHtml, "registerServiceWorker.js")
-            assertContains(indexHtml, "manifest.json")
+            assertContains(charSequence = indexHtml, other = "registerServiceWorker.js")
+            assertContains(charSequence = indexHtml, other = "manifest.json")
         }
         listOf("webMain", "commonMain").forEach { sourceSetName ->
             assertFalse(
-                webApp.resourcesDir(sourceSetName = sourceSetName).exists(),
-                "files were generated into $sourceSetName",
+                actual = webApp.resourcesDir(sourceSetName = sourceSetName).exists(),
+                message = "files were generated into $sourceSetName",
             )
         }
     }

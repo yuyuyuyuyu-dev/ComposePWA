@@ -33,18 +33,21 @@ class PwaBuildSpec {
         // Assert
         val resources = webApp.resourcesDir(sourceSetName = "webMain")
         val dist = projectDir.resolve(outputDirPath)
-        assertTrue(dist.resolve("serviceWorker.js").isFile, "no service worker was built for $targetName")
-        assertTrue(projectDir.resolve("workbox-config.cjs").isFile)
-        assertTrue(resources.resolve("manifest.json").isFile)
-        assertTrue(resources.resolve("registerServiceWorker.js").isFile)
+        assertTrue(
+            actual = dist.resolve("serviceWorker.js").isFile,
+            message = "no service worker was built for $targetName",
+        )
+        assertTrue(actual = projectDir.resolve("workbox-config.cjs").isFile)
+        assertTrue(actual = resources.resolve("manifest.json").isFile)
+        assertTrue(actual = resources.resolve("registerServiceWorker.js").isFile)
         listOf("72x72", "96x96", "128x128", "144x144", "152x152", "192x192", "384x384", "512x512").forEach { size ->
-            assertTrue(resources.resolve("icons/icon-$size.png").isFile, "icons/icon-$size.png")
+            assertTrue(actual = resources.resolve("icons/icon-$size.png").isFile, message = "icons/icon-$size.png")
         }
         val indexHtml = resources.resolve("index.html").readText()
-        assertContains(indexHtml, "registerServiceWorker.js")
-        assertContains(indexHtml, "manifest.json")
-        assertFalse(resources.resolve("__MACOSX").exists())
-        assertFalse(resources.resolve("icons/.DS_Store").exists())
-        assertFalse(dist.resolve("__MACOSX").exists())
+        assertContains(charSequence = indexHtml, other = "registerServiceWorker.js")
+        assertContains(charSequence = indexHtml, other = "manifest.json")
+        assertFalse(actual = resources.resolve("__MACOSX").exists())
+        assertFalse(actual = resources.resolve("icons/.DS_Store").exists())
+        assertFalse(actual = dist.resolve("__MACOSX").exists())
     }
 }

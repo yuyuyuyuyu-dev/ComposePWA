@@ -62,12 +62,12 @@ class FormattersAndLintersSpec {
         webApp.runTasks("wasmJsBrowserDistribution", "jsBrowserDistribution")
 
         // Assert
-        assertEquals(formattedProjectFiles.keys, projectFiles().keys)
+        assertEquals(expected = formattedProjectFiles.keys, actual = projectFiles().keys)
         formattedProjectFiles.forEach { (relativePath, formattedContent) ->
             assertEquals(
-                formattedContent,
-                projectDir.resolve(relativePath).readText(),
-                "the build rewrote $relativePath",
+                expected = formattedContent,
+                actual = projectDir.resolve(relativePath).readText(),
+                message = "the build rewrote $relativePath",
             )
         }
         val eslintResult =
@@ -85,8 +85,8 @@ class FormattersAndLintersSpec {
                         "workbox-config.cjs",
                     ),
             )
-        assertTrue(eslintResult.isSuccess, eslintResult.exceptionOrNull()?.message)
+        assertTrue(actual = eslintResult.isSuccess, message = eslintResult.exceptionOrNull()?.message)
         val htmlhintResult = runTool(toolName = "htmlhint", arguments = listOf("src/webMain/resources/index.html"))
-        assertTrue(htmlhintResult.isSuccess, htmlhintResult.exceptionOrNull()?.message)
+        assertTrue(actual = htmlhintResult.isSuccess, message = htmlhintResult.exceptionOrNull()?.message)
     }
 }
