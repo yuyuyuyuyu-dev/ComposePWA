@@ -1,11 +1,13 @@
 package dev.yuyuyuyuyu.composepwa.spec
 
 import dev.yuyuyuyuyu.composepwa.spec.support.WebApp
+import dev.yuyuyuyuyu.composepwa.spec.support.readBundledFile
 import org.junit.jupiter.api.io.TempDir
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.CsvSource
 import java.io.File
 import kotlin.test.assertContains
+import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
@@ -35,8 +37,14 @@ class InjectManifestSpec {
 
         // Assert
         val serviceWorker = projectDir.resolve(outputDirPath).resolve("serviceWorker.js")
-        assertTrue(actual = projectDir.resolve("serviceWorker.js").isFile)
-        assertTrue(actual = projectDir.resolve("workbox-inject-manifest-config.cjs").isFile)
+        assertEquals(
+            expected = readBundledFile(fileName = "serviceWorker.js"),
+            actual = projectDir.resolve("serviceWorker.js").readText(),
+        )
+        assertEquals(
+            expected = readBundledFile(fileName = "workbox-inject-manifest-config.cjs"),
+            actual = projectDir.resolve("workbox-inject-manifest-config.cjs").readText(),
+        )
         assertTrue(actual = serviceWorker.isFile, message = "no service worker was built for $distributionName")
         val builtServiceWorker = serviceWorker.readText()
         assertFalse(

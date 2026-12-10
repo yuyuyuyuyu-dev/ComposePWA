@@ -1,10 +1,12 @@
 package dev.yuyuyuyuyu.composepwa.spec
 
 import dev.yuyuyuyuyu.composepwa.spec.support.WebApp
+import dev.yuyuyuyuyu.composepwa.spec.support.readBundledFile
 import org.junit.jupiter.api.io.TempDir
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertContains
+import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
@@ -29,7 +31,10 @@ class SpreadAssetsSpec {
         // Assert
         val wasmJsMainResources = webApp.resourcesDir(sourceSetName = "wasmJsMain")
         val dist = projectDir.resolve("build/dist/wasmJs/productionExecutable")
-        assertTrue(actual = wasmJsMainResources.resolve("registerServiceWorker.js").isFile)
+        assertEquals(
+            expected = readBundledFile(fileName = "registerServiceWorker.js"),
+            actual = wasmJsMainResources.resolve("registerServiceWorker.js").readText(),
+        )
         assertContains(
             charSequence = webApp.resourcesDir(sourceSetName = "webMain").resolve("manifest.json").readText(),
             other = "own manifest in webMain",
@@ -38,7 +43,10 @@ class SpreadAssetsSpec {
         assertFalse(actual = wasmJsMainResources.resolve("icons").exists())
         assertContains(charSequence = dist.resolve("manifest.json").readText(), other = "own manifest in webMain")
         assertContains(charSequence = dist.resolve("icons/own-icon.png").readText(), other = "own icon in commonMain")
-        assertTrue(actual = dist.resolve("registerServiceWorker.js").isFile)
+        assertEquals(
+            expected = readBundledFile(fileName = "registerServiceWorker.js"),
+            actual = dist.resolve("registerServiceWorker.js").readText(),
+        )
         assertTrue(actual = dist.resolve("serviceWorker.js").isFile)
     }
 }

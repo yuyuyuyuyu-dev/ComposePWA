@@ -1,11 +1,15 @@
 package dev.yuyuyuyuyu.composepwa.spec
 
 import dev.yuyuyuyuyu.composepwa.spec.support.WebApp
+import dev.yuyuyuyuyu.composepwa.spec.support.readBundledFile
+import dev.yuyuyuyuyu.composepwa.spec.support.readBundledIcon
 import org.junit.jupiter.api.io.TempDir
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.CsvSource
 import java.io.File
 import kotlin.test.assertContains
+import kotlin.test.assertContentEquals
+import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
@@ -35,9 +39,18 @@ class IndexHtmlLocationSpec {
         // Assert
         val resources = webApp.resourcesDir(sourceSetName = sourceSetName)
         assertTrue(actual = projectDir.resolve(outputDirPath).resolve("serviceWorker.js").isFile)
-        assertTrue(actual = resources.resolve("manifest.json").isFile)
-        assertTrue(actual = resources.resolve("registerServiceWorker.js").isFile)
-        assertTrue(actual = resources.resolve("icons/icon-192x192.png").isFile)
+        assertEquals(
+            expected = readBundledFile(fileName = "manifest.json"),
+            actual = resources.resolve("manifest.json").readText(),
+        )
+        assertEquals(
+            expected = readBundledFile(fileName = "registerServiceWorker.js"),
+            actual = resources.resolve("registerServiceWorker.js").readText(),
+        )
+        assertContentEquals(
+            expected = readBundledIcon(relativePath = "icons/icon-192x192.png"),
+            actual = resources.resolve("icons/icon-192x192.png").readBytes(),
+        )
         val indexHtml = resources.resolve("index.html").readText()
         assertContains(charSequence = indexHtml, other = "registerServiceWorker.js")
         assertContains(charSequence = indexHtml, other = "manifest.json")

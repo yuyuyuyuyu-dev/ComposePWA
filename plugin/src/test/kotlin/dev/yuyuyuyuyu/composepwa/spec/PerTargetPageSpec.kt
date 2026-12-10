@@ -1,10 +1,14 @@
 package dev.yuyuyuyuyu.composepwa.spec
 
 import dev.yuyuyuyuyu.composepwa.spec.support.WebApp
+import dev.yuyuyuyuyu.composepwa.spec.support.readBundledFile
+import dev.yuyuyuyuyu.composepwa.spec.support.readBundledIcon
 import org.junit.jupiter.api.io.TempDir
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertContains
+import kotlin.test.assertContentEquals
+import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
@@ -34,12 +38,21 @@ class PerTargetPageSpec {
         }
         listOf("wasmJsMain", "jsMain").forEach { sourceSetName ->
             val resources = webApp.resourcesDir(sourceSetName = sourceSetName)
-            assertTrue(actual = resources.resolve("manifest.json").isFile, message = "manifest.json in $sourceSetName")
-            assertTrue(
-                actual = resources.resolve("registerServiceWorker.js").isFile,
+            assertEquals(
+                expected = readBundledFile(fileName = "manifest.json"),
+                actual = resources.resolve("manifest.json").readText(),
+                message = "manifest.json in $sourceSetName",
+            )
+            assertEquals(
+                expected = readBundledFile(fileName = "registerServiceWorker.js"),
+                actual = resources.resolve("registerServiceWorker.js").readText(),
                 message = "registerServiceWorker.js in $sourceSetName",
             )
-            assertTrue(actual = resources.resolve("icons/icon-192x192.png").isFile, message = "icons in $sourceSetName")
+            assertContentEquals(
+                expected = readBundledIcon(relativePath = "icons/icon-192x192.png"),
+                actual = resources.resolve("icons/icon-192x192.png").readBytes(),
+                message = "icons in $sourceSetName",
+            )
             val indexHtml = resources.resolve("index.html").readText()
             assertContains(charSequence = indexHtml, other = "registerServiceWorker.js")
             assertContains(charSequence = indexHtml, other = "manifest.json")
