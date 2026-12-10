@@ -29,12 +29,12 @@ class RepeatedBuildTest {
         webApp.runTasks("wasmJsBrowserDistribution", "jsBrowserDistribution", "composeCompatibilityBrowserDistribution")
 
         // Assert
-        assertEquals(projectFilesAfterFirstBuild.keys, projectFiles().keys)
+        assertEquals(expected = projectFilesAfterFirstBuild.keys, actual = projectFiles().keys)
         projectFilesAfterFirstBuild.forEach { (relativePath, contentAfterFirstBuild) ->
             assertEquals(
-                contentAfterFirstBuild,
-                projectFiles().getValue(relativePath),
-                "the second build rewrote $relativePath",
+                expected = contentAfterFirstBuild,
+                actual = projectFiles().getValue(relativePath),
+                message = "the second build rewrote $relativePath",
             )
         }
     }

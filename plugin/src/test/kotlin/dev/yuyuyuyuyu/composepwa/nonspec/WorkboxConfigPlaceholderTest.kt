@@ -21,13 +21,19 @@ class WorkboxConfigPlaceholderTest {
                 "globDirectory: \"set-by-composepwa\"",
                 "globDirectory: \"build/dist/wasmJs/productionExecutable/\"",
             )
-        assertContains(changedConfig, "globDirectory: \"build/dist/wasmJs/productionExecutable/\"")
+        assertContains(
+            charSequence = changedConfig,
+            other = "globDirectory: \"build/dist/wasmJs/productionExecutable/\"",
+        )
         webApp.write(relativePath = "workbox-config.cjs", content = changedConfig)
 
         // Act
         val result = webApp.runTasksExpectingFailure("wasmJsBrowserDistribution")
 
         // Assert
-        assertContains(result.output, "In workbox-config.cjs, set globDirectory back to \"set-by-composepwa\".")
+        assertContains(
+            charSequence = result.output,
+            other = "In workbox-config.cjs, set globDirectory back to \"set-by-composepwa\".",
+        )
     }
 }

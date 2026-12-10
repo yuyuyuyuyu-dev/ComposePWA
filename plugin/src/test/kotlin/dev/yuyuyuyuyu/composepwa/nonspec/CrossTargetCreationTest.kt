@@ -33,35 +33,44 @@ class CrossTargetCreationTest {
         // Assert
         val jsMainResources = webApp.resourcesDir(sourceSetName = "jsMain")
         val webMainResources = webApp.resourcesDir(sourceSetName = "webMain")
-        assertTrue(jsMainResources.resolve("registerServiceWorker.js").isFile)
-        assertTrue(jsMainResources.resolve("manifest.json").isFile)
-        assertTrue(jsMainResources.resolve("icons/icon-192x192.png").isFile)
-        assertFalse(webMainResources.resolve("registerServiceWorker.js").exists())
-        assertFalse(webMainResources.resolve("manifest.json").exists())
-        assertFalse(webMainResources.resolve("icons").exists())
+        assertTrue(actual = jsMainResources.resolve("registerServiceWorker.js").isFile)
+        assertTrue(actual = jsMainResources.resolve("manifest.json").isFile)
+        assertTrue(actual = jsMainResources.resolve("icons/icon-192x192.png").isFile)
+        assertFalse(actual = webMainResources.resolve("registerServiceWorker.js").exists())
+        assertFalse(actual = webMainResources.resolve("manifest.json").exists())
+        assertFalse(actual = webMainResources.resolve("icons").exists())
         assertContains(
-            webApp.resourcesDir(sourceSetName = "wasmJsMain").resolve("registerServiceWorker.js").readText(),
-            "wasm-specific",
+            charSequence =
+                webApp
+                    .resourcesDir(sourceSetName = "wasmJsMain")
+                    .resolve("registerServiceWorker.js")
+                    .readText(),
+            other = "wasm-specific",
         )
         assertContains(
-            projectDir.resolve("build/dist/wasmJs/productionExecutable").resolve("manifest.json").readText(),
-            "wasm-specific manifest",
+            charSequence =
+                projectDir
+                    .resolve("build/dist/wasmJs/productionExecutable")
+                    .resolve("manifest.json")
+                    .readText(),
+            other = "wasm-specific manifest",
         )
         assertFalse(
-            projectDir
-                .resolve("build/dist/js/productionExecutable")
-                .resolve("manifest.json")
-                .readText()
-                .contains("wasm-specific"),
-            "the js page was built with the wasm-specific manifest",
+            actual =
+                projectDir
+                    .resolve("build/dist/js/productionExecutable")
+                    .resolve("manifest.json")
+                    .readText()
+                    .contains("wasm-specific"),
+            message = "the js page was built with the wasm-specific manifest",
         )
         listOf(
             "build/dist/wasmJs/productionExecutable",
             "build/dist/js/productionExecutable",
         ).forEach { outputDirPath ->
             assertTrue(
-                projectDir.resolve(outputDirPath).resolve("serviceWorker.js").isFile,
-                "serviceWorker.js in $outputDirPath",
+                actual = projectDir.resolve(outputDirPath).resolve("serviceWorker.js").isFile,
+                message = "serviceWorker.js in $outputDirPath",
             )
         }
     }

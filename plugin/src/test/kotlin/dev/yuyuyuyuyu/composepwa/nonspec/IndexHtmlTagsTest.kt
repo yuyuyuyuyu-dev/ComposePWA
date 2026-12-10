@@ -27,23 +27,24 @@ class IndexHtmlTagsTest {
 
         // Assert
         assertEquals(
-            """
-            <!doctype html>
-            <html lang="en">
-              <head>
-                <meta charset="UTF-8" />
-                <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-                <title>ComposePWA test web app</title>
-                $scriptTag
-                $manifestTag
-              </head>
-              <body>
-                <script type="application/javascript" src="web-app.js"></script>
-              </body>
-            </html>
+            expected =
+                """
+                <!doctype html>
+                <html lang="en">
+                  <head>
+                    <meta charset="UTF-8" />
+                    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+                    <title>ComposePWA test web app</title>
+                    $scriptTag
+                    $manifestTag
+                  </head>
+                  <body>
+                    <script type="application/javascript" src="web-app.js"></script>
+                  </body>
+                </html>
 
-            """.trimIndent(),
-            webApp.resourcesDir(sourceSetName = "webMain").resolve("index.html").readText(),
+                """.trimIndent(),
+            actual = webApp.resourcesDir(sourceSetName = "webMain").resolve("index.html").readText(),
         )
     }
 
@@ -72,19 +73,20 @@ class IndexHtmlTagsTest {
 
         // Assert
         assertEquals(
-            """
-            <!doctype html>
-            <html lang="en">
-              <head>
-                <meta charset="UTF-8" />
-                $scriptTag
-                $manifestTag
-              </head>
-              <body></body>
-            </html>
+            expected =
+                """
+                <!doctype html>
+                <html lang="en">
+                  <head>
+                    <meta charset="UTF-8" />
+                    $scriptTag
+                    $manifestTag
+                  </head>
+                  <body></body>
+                </html>
 
-            """.trimIndent(),
-            webApp.resourcesDir(sourceSetName = "webMain").resolve("index.html").readText(),
+                """.trimIndent(),
+            actual = webApp.resourcesDir(sourceSetName = "webMain").resolve("index.html").readText(),
         )
     }
 
@@ -99,8 +101,11 @@ class IndexHtmlTagsTest {
 
         // Assert
         val indexHtml = webApp.resourcesDir(sourceSetName = "webMain").resolve("index.html").readText()
-        assertContains(indexHtml, "\r\n    $scriptTag\r\n")
-        assertContains(indexHtml, "\r\n    $manifestTag\r\n")
-        assertFalse(indexHtml.replace("\r\n", "").contains('\n'), "an added tag brought a lone LF into a CRLF file")
+        assertContains(charSequence = indexHtml, other = "\r\n    $scriptTag\r\n")
+        assertContains(charSequence = indexHtml, other = "\r\n    $manifestTag\r\n")
+        assertFalse(
+            actual = indexHtml.replace("\r\n", "").contains('\n'),
+            message = "an added tag brought a lone LF into a CRLF file",
+        )
     }
 }

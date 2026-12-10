@@ -26,10 +26,10 @@ class IndexHtmlSearchTest {
         val result = webApp.runTasksExpectingFailure(taskName)
 
         // Assert
-        assertContains(result.output, "ComposePWA needs your web app's index.html")
+        assertContains(charSequence = result.output, other = "ComposePWA needs your web app's index.html")
         assertFalse(
-            webApp.resourcesDir(sourceSetName = otherTargetSourceSetName).resolve("manifest.json").exists(),
-            "PWA files were generated next to the other target's index.html",
+            actual = webApp.resourcesDir(sourceSetName = otherTargetSourceSetName).resolve("manifest.json").exists(),
+            message = "PWA files were generated next to the other target's index.html",
         )
     }
 }

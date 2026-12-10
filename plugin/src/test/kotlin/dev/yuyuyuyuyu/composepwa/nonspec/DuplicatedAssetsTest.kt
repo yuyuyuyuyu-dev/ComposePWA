@@ -32,19 +32,23 @@ class DuplicatedAssetsTest {
 
         // Assert
         val outputLines = result.output.lines()
-        assertContains(result.output, "ComposePWA found the same PWA asset in more than one resources directory")
-        assertContains(result.output, "registerServiceWorker.js is in:")
         assertContains(
-            result.output,
-            "- src/webMain/resources/registerServiceWorker.js (identical to the bundled default; safe to delete)",
+            charSequence = result.output,
+            other = "ComposePWA found the same PWA asset in more than one resources directory",
+        )
+        assertContains(charSequence = result.output, other = "registerServiceWorker.js is in:")
+        assertContains(
+            charSequence = result.output,
+            other =
+                "- src/webMain/resources/registerServiceWorker.js (identical to the bundled default; safe to delete)",
         )
         assertTrue(
-            outputLines.any { it.endsWith("- src/commonMain/resources/registerServiceWorker.js") },
-            "the customized copy is missing or mislabeled",
+            actual = outputLines.any { it.endsWith("- src/commonMain/resources/registerServiceWorker.js") },
+            message = "the customized copy is missing or mislabeled",
         )
         assertFalse(
-            result.output.contains("is a duplicate but no duplicate handling strategy has been set"),
-            "the build reached the cryptic Gradle duplicate error instead of failing early",
+            actual = result.output.contains("is a duplicate but no duplicate handling strategy has been set"),
+            message = "the build reached the cryptic Gradle duplicate error instead of failing early",
         )
     }
 
@@ -71,7 +75,7 @@ class DuplicatedAssetsTest {
         val result = webApp.runTasksExpectingFailure("wasmJsBrowserDistribution")
 
         // Assert
-        assertContains(result.output, "registerServiceWorker.js is in:")
-        assertContains(result.output, "manifest.json is in:")
+        assertContains(charSequence = result.output, other = "registerServiceWorker.js is in:")
+        assertContains(charSequence = result.output, other = "manifest.json is in:")
     }
 }

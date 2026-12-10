@@ -21,31 +21,37 @@ class PnpmInitTest {
                 .redirectErrorStream(true)
                 .start()
         val output = process.inputStream.bufferedReader().readText()
-        assertEquals(0, process.waitFor(), "pnpm init failed:\n$output")
+        assertEquals(expected = 0, actual = process.waitFor(), message = "pnpm init failed:\n$output")
     }
 
     private fun assertPnpmInitWroteTheFieldsThisTestIsAbout() {
         val packageJsonText = projectDir.resolve("package.json").readText()
         val packageJson = Json.parseToJsonElement(packageJsonText).jsonObject
-        assertEquals("module", packageJson["type"]?.jsonPrimitive?.content, packageJsonText)
         assertEquals(
-            "pnpm",
-            packageJson["devEngines"]
-                ?.jsonObject
-                ?.get("packageManager")
-                ?.jsonObject
-                ?.get("name")
-                ?.jsonPrimitive
-                ?.content,
-            packageJsonText,
+            expected = "module",
+            actual = packageJson["type"]?.jsonPrimitive?.content,
+            message = packageJsonText,
+        )
+        assertEquals(
+            expected = "pnpm",
+            actual =
+                packageJson["devEngines"]
+                    ?.jsonObject
+                    ?.get("packageManager")
+                    ?.jsonObject
+                    ?.get("name")
+                    ?.jsonPrimitive
+                    ?.content,
+            message = packageJsonText,
         )
         assertTrue(
-            packageJson["packageManager"]
-                ?.jsonPrimitive
-                ?.content
-                .orEmpty()
-                .startsWith("pnpm@"),
-            packageJsonText,
+            actual =
+                packageJson["packageManager"]
+                    ?.jsonPrimitive
+                    ?.content
+                    .orEmpty()
+                    .startsWith("pnpm@"),
+            message = packageJsonText,
         )
     }
 
@@ -55,8 +61,8 @@ class PnpmInitTest {
             "build/dist/js/productionExecutable",
         ).forEach { outputDirPath ->
             assertTrue(
-                projectDir.resolve(outputDirPath).resolve("serviceWorker.js").isFile,
-                "serviceWorker.js in $outputDirPath",
+                actual = projectDir.resolve(outputDirPath).resolve("serviceWorker.js").isFile,
+                message = "serviceWorker.js in $outputDirPath",
             )
         }
     }

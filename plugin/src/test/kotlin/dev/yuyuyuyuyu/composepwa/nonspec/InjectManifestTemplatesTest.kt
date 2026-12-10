@@ -33,18 +33,21 @@ class InjectManifestTemplatesTest {
         webApp.runTasks(taskName)
 
         // Assert
-        assertEquals(readBundledFile(fileName = "serviceWorker.js"), projectDir.resolve("serviceWorker.js").readText())
         assertEquals(
-            readBundledFile(fileName = "workbox-inject-manifest-config.cjs"),
-            projectDir.resolve("workbox-inject-manifest-config.cjs").readText(),
+            expected = readBundledFile(fileName = "serviceWorker.js"),
+            actual = projectDir.resolve("serviceWorker.js").readText(),
+        )
+        assertEquals(
+            expected = readBundledFile(fileName = "workbox-inject-manifest-config.cjs"),
+            actual = projectDir.resolve("workbox-inject-manifest-config.cjs").readText(),
         )
         assertFalse(
-            projectDir.resolve("workbox-config.cjs").exists(),
-            "the generateSW config was created in injectManifest mode",
+            actual = projectDir.resolve("workbox-config.cjs").exists(),
+            message = "the generateSW config was created in injectManifest mode",
         )
         assertContains(
-            projectDir.resolve(outputDirPath).resolve("serviceWorker.js").readText(),
-            "workbox.precaching.precacheAndRoute(",
+            charSequence = projectDir.resolve(outputDirPath).resolve("serviceWorker.js").readText(),
+            other = "workbox.precaching.precacheAndRoute(",
         )
     }
 
@@ -69,10 +72,16 @@ class InjectManifestTemplatesTest {
         // Assert
         val dist = projectDir.resolve(outputDirPath)
         listOf("workbox-sw", "workbox-core.prod", "workbox-precaching.prod").forEach { module ->
-            assertTrue(dist.resolve("workbox/$module.js").isFile, "workbox/$module.js")
+            assertTrue(actual = dist.resolve("workbox/$module.js").isFile, message = "workbox/$module.js")
         }
         val serviceWorker = dist.resolve("serviceWorker.js").readText()
-        assertFalse(serviceWorker.contains("\"url\":\"workbox/"), "the Workbox libraries are in the precache list")
-        assertFalse(serviceWorker.contains("storage.googleapis.com"), "the service worker loads Workbox from the CDN")
+        assertFalse(
+            actual = serviceWorker.contains("\"url\":\"workbox/"),
+            message = "the Workbox libraries are in the precache list",
+        )
+        assertFalse(
+            actual = serviceWorker.contains("storage.googleapis.com"),
+            message = "the service worker loads Workbox from the CDN",
+        )
     }
 }

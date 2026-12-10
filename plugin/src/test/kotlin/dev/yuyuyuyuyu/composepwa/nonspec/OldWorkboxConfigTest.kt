@@ -27,11 +27,14 @@ class OldWorkboxConfigTest {
         val result = webApp.runTasksExpectingFailure(taskName)
 
         // Assert
-        assertContains(result.output, "Move your settings from $oldConfigBaseName.js into workbox-config.cjs")
-        assertContains(projectDir.resolve("$oldConfigBaseName.js").readText(), "edited config")
+        assertContains(
+            charSequence = result.output,
+            other = "Move your settings from $oldConfigBaseName.js into workbox-config.cjs",
+        )
+        assertContains(charSequence = projectDir.resolve("$oldConfigBaseName.js").readText(), other = "edited config")
         assertFalse(
-            projectDir.resolve("workbox-config.cjs").exists(),
-            "a default config was created next to the old one",
+            actual = projectDir.resolve("workbox-config.cjs").exists(),
+            message = "a default config was created next to the old one",
         )
     }
 }

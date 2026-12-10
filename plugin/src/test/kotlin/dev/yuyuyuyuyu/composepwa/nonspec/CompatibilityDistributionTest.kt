@@ -26,10 +26,10 @@ class CompatibilityDistributionTest {
         // Assert
         val serviceWorker =
             projectDir.resolve("build/dist/composeWebCompatibility/productionExecutable").resolve("serviceWorker.js")
-        assertTrue(projectDir.resolve("workbox-config.cjs").isFile)
-        assertTrue(serviceWorker.isFile)
+        assertTrue(actual = projectDir.resolve("workbox-config.cjs").isFile)
+        assertTrue(actual = serviceWorker.isFile)
         listOf("originWasmWeb-app.js", "originJsWeb-app.js").forEach { app ->
-            assertContains(serviceWorker.readText(), "\"$app\"")
+            assertContains(charSequence = serviceWorker.readText(), other = "\"$app\"")
         }
     }
 
@@ -43,7 +43,10 @@ class CompatibilityDistributionTest {
         val result = webApp.runTasks("composeCompatibilityBrowserDistribution")
 
         // Assert
-        assertEquals(TaskOutcome.SKIPPED, result.task(":${"composeCompatibilityBrowserDistribution"}")?.outcome)
-        assertFalse(projectDir.resolve("build/dist/composeWebCompatibility").exists())
+        assertEquals(
+            expected = TaskOutcome.SKIPPED,
+            actual = result.task(":${"composeCompatibilityBrowserDistribution"}")?.outcome,
+        )
+        assertFalse(actual = projectDir.resolve("build/dist/composeWebCompatibility").exists())
     }
 }

@@ -24,9 +24,9 @@ class InjectManifestOwnServiceWorkerTest {
 
         // Assert
         assertEquals(
-            ownServiceWorker,
-            projectDir.resolve("serviceWorker.js").readText(),
-            "the project's own serviceWorker.js was changed",
+            expected = ownServiceWorker,
+            actual = projectDir.resolve("serviceWorker.js").readText(),
+            message = "the project's own serviceWorker.js was changed",
         )
         listOf(
             "build/dist/wasmJs/productionExecutable",
@@ -34,8 +34,8 @@ class InjectManifestOwnServiceWorkerTest {
         ).forEach { outputDirPath ->
             val serviceWorker =
                 projectDir.resolve(outputDirPath).resolve("serviceWorker.js").readText()
-            assertContains(serviceWorker, "// own service worker")
-            assertContains(serviceWorker, "\"url\":\"index.html\"")
+            assertContains(charSequence = serviceWorker, other = "// own service worker")
+            assertContains(charSequence = serviceWorker, other = "\"url\":\"index.html\"")
         }
     }
 }
