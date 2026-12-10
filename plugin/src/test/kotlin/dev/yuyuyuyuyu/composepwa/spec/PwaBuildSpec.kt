@@ -15,11 +15,14 @@ class PwaBuildSpec {
 
     @ParameterizedTest(name = "should build {0} as a PWA")
     @CsvSource(
-        "Wasm, wasmJsBrowserDistribution, build/dist/wasmJs/productionExecutable",
-        "Js, jsBrowserDistribution, build/dist/js/productionExecutable",
+        textBlock = """
+            Wasm,               wasmJsBrowserDistribution,               build/dist/wasmJs/productionExecutable
+            Js,                 jsBrowserDistribution,                   build/dist/js/productionExecutable
+            Compatibility mode, composeCompatibilityBrowserDistribution, build/dist/composeWebCompatibility/productionExecutable
+""",
     )
-    fun `should build each target as a PWA`(
-        targetName: String,
+    fun `should build each distribution as a PWA`(
+        distributionName: String,
         taskName: String,
         outputDirPath: String,
     ) {
@@ -35,7 +38,7 @@ class PwaBuildSpec {
         val dist = projectDir.resolve(outputDirPath)
         assertTrue(
             actual = dist.resolve("serviceWorker.js").isFile,
-            message = "no service worker was built for $targetName",
+            message = "no service worker was built for $distributionName",
         )
         assertTrue(actual = projectDir.resolve("workbox-config.cjs").isFile)
         assertTrue(actual = resources.resolve("manifest.json").isFile)
