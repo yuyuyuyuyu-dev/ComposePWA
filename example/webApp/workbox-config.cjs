@@ -1,5 +1,7 @@
 module.exports = {
-  globDirectory: "build/dist/wasmJs/productionExecutable/",
+  globDirectory: "set-by-composepwa",
+  swDest: "set-by-composepwa",
+
   globPatterns: [],
   maximumFileSizeToCacheInBytes: 10 * 1024 * 1024,
   runtimeCaching: [
@@ -8,5 +10,4 @@ module.exports = {
       handler: "StaleWhileRevalidate",
     },
   ],
-  swDest: "build/dist/wasmJs/productionExecutable/serviceWorker.js",
 };

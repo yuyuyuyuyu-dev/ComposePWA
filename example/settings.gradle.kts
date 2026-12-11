@@ -2,6 +2,8 @@ rootProject.name = "ComposePWAExample"
 enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
 pluginManagement {
+    includeBuild("..")
+
     repositories {
         google {
             mavenContent {
