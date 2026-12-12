@@ -1,0 +1,64 @@
+package dev.yuyuyuyuyu.composepwa.spec.support
+
+import com.microsoft.playwright.BrowserContext
+import com.microsoft.playwright.BrowserType
+import com.microsoft.playwright.Page
+import com.microsoft.playwright.Playwright
+import java.io.File
+import kotlin.io.path.createTempDirectory
+
+class Chromium private constructor(
+    private val playwright: Playwright,
+    private val profileDir: File,
+) : AutoCloseable {
+    private val browser: BrowserContext =
+        playwright
+            .chromium()
+            .launchPersistentContext(
+                profileDir.toPath(),
+                BrowserType.LaunchPersistentContextOptions().setChannel("chromium"),
+            )
+    private val page: Page = browser.pages().first()
+    private val pageErrors = mutableListOf<String>().also { pageErrors -> page.onPageError { pageErrors += it } }
+
+    val errorsOnPage: List<String> get() = pageErrors.toList()
+
+    fun visit(url: String) {
+        page.navigate(url)
+    }
+
+    fun installabilityErrors(): List<String> =
+        browser
+            .newCDPSession(page)
+            .send("Page.getInstallabilityErrors")
+            .getAsJsonArray("installabilityErrors")
+            .map { it.asJsonObject["errorId"].asString }
+
+    fun waitForServiceWorkerToControlPage() {
+        page.waitForFunction("() => navigator.serviceWorker.controller !== null")
+    }
+
+    fun goOffline() {
+        browser.setOffline(true)
+    }
+
+    fun reload() {
+        page.reload()
+    }
+
+    fun hasStartedApp(): Boolean = runCatching { page.locator("canvas").waitFor() }.isSuccess
+
+    override fun close() {
+        browser.close()
+        playwright.close()
+        profileDir.deleteRecursively()
+    }
+
+    companion object {
+        fun open(): Chromium =
+            Chromium(
+                playwright = Playwright.create(),
+                profileDir = createTempDirectory(prefix = "chromium-profile").toFile(),
+            )
+    }
+}

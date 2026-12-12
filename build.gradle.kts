@@ -77,7 +77,7 @@ publishing {
 val installChromiumForTests by tasks.registering(JavaExec::class) {
     classpath = sourceSets.test.get().runtimeClasspath
     mainClass = "com.microsoft.playwright.CLI"
-    args("install", "chromium")
+    args("install", "--no-shell", "chromium")
 }
 
 tasks.test {
