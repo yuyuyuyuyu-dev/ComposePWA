@@ -108,6 +108,9 @@ jobs:
           - target-name: "JS"
             gradle-task: "jsBrowserDistribution"
             target-allowlist: ""
+          - target-name: "Compatibility mode"
+            gradle-task: "composeCompatibilityBrowserDistribution"
+            target-allowlist: "/root/.gradle/binaryen/*"
     steps:
       - name: Clone Repository
         uses: actions/checkout@v7
