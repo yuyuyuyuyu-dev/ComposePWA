@@ -9,6 +9,7 @@ kotlinxSerializationJson = "1.13.0"
 ktlint = "15.0.1"
 ktlintCli = "1.8.0"
 nodeGradle = "7.1.0"
+playwright = "1.65.2"
 vanniktechMavenPublish = "0.37.0"
 versionCatalogUpdate = "1.1.2"
 
@@ -23,6 +24,7 @@ kotlin-test-junit5 = { module = "org.jetbrains.kotlin:kotlin-test-junit5", versi
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinxSerializationJson" }
 ktlint-cli = { module = "com.pinterest.ktlint:ktlint-cli", version.ref = "ktlintCli" }
 nodeGradle-plugin = { module = "com.github.node-gradle.node:com.github.node-gradle.node.gradle.plugin", version.ref = "nodeGradle" }
+playwright = { module = "com.microsoft.playwright:playwright", version.ref = "playwright" }
 
 [plugins]
 detekt = { id = "io.gitlab.arturbosch.detekt", version.ref = "detekt" }
