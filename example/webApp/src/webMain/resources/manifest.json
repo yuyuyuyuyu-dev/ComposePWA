@@ -1,6 +1,6 @@
 {
-  "name": "Compose Multiplatform PWA",
-  "short_name": "ComposePWA",
+  "name": "ComposePWA Example",
+  "short_name": "PWA Example",
   "theme_color": "#FFFBFE",
   "background_color": "#FFFBFE",
   "display": "standalone",
