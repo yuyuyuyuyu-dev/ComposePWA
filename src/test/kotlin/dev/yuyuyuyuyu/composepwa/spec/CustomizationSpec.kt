@@ -53,4 +53,34 @@ class CustomizationSpec {
             }
         }
     }
+
+    @Test
+    fun `should build the service worker as customized in its template in injectManifest mode`() {
+        // Arrange
+        val webApp = WebApp.create(projectDir = projectDir, usesInjectManifest = true)
+        webApp.writeIndexHtml(sourceSetName = "webMain")
+        webApp.runTasks("wasmJsBrowserDistribution")
+        webApp.replaceText(
+            relativePath = "serviceWorker.js",
+            oldText = "workbox.setConfig({ modulePathPrefix: \"workbox/\" });\n",
+            newText =
+                "workbox.setConfig({ modulePathPrefix: \"workbox/\" });\n" +
+                    "workbox.core.setCacheNameDetails({ prefix: \"customized-pwa\" });\n",
+        )
+
+        // Act
+        webApp.runTasks("wasmJsBrowserDistribution")
+
+        // Assert
+        DistributionServer(rootDir = projectDir.resolve("build/dist/wasmJs/productionExecutable")).use { server ->
+            Chromium.open().use { chromium ->
+                chromium.visit(url = server.url)
+                chromium.waitForServiceWorkerToControlPage()
+                assertTrue(
+                    actual = chromium.cacheNames().any { it.startsWith("customized-pwa-") },
+                    message = "the service worker does not use the customized cache name prefix",
+                )
+            }
+        }
+    }
 }
