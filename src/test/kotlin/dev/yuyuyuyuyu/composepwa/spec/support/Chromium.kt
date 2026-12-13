@@ -38,6 +38,20 @@ class Chromium private constructor(
         page.waitForFunction("() => navigator.serviceWorker.controller !== null")
     }
 
+    fun manifestName(): String =
+        page.evaluate(
+            """
+            async () => {
+              const manifestUrl = document.querySelector('link[rel="manifest"]').href;
+              return (await (await fetch(manifestUrl)).json()).name;
+            }
+            """.trimIndent(),
+        ) as String
+
+    fun download(relativeUrl: String): ByteArray = page.request().get(page.url() + relativeUrl).body()
+
+    fun cacheNames(): List<String> = (page.evaluate("() => caches.keys()") as List<*>).map { it as String }
+
     fun goOffline() {
         browser.setOffline(true)
     }
