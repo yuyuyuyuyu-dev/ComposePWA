@@ -46,4 +46,42 @@ class DefaultSettingsSpec {
             assertEquals(expected = emptyList(), actual = chromium.errorsOnPage)
         }
     }
+
+    @ParameterizedTest(
+        name = "should build {0} as an app that works offline with the default settings in injectManifest mode",
+    )
+    @CsvSource(
+        textBlock = """
+            Wasm,               wasmJsBrowserDistribution,               build/dist/wasmJs/productionExecutable
+            Js,                 jsBrowserDistribution,                   build/dist/js/productionExecutable
+            Compatibility mode, composeCompatibilityBrowserDistribution, build/dist/composeWebCompatibility/productionExecutable
+""",
+    )
+    fun `should build each distribution as an app that works offline with the default settings in injectManifest mode`(
+        distributionName: String,
+        taskName: String,
+        outputDirPath: String,
+    ) {
+        // Arrange
+        val webApp = WebApp.create(projectDir = projectDir, usesInjectManifest = true)
+        webApp.writeIndexHtml(sourceSetName = "webMain")
+        webApp.runTasks(taskName)
+        Chromium.open().use { chromium ->
+            DistributionServer(rootDir = projectDir.resolve(outputDirPath)).use { server ->
+                chromium.visit(url = server.url)
+                chromium.waitForServiceWorkerToControlPage()
+            }
+
+            // Act
+            chromium.goOffline()
+            chromium.reload()
+
+            // Assert
+            assertTrue(
+                actual = chromium.hasStartedApp(),
+                message = "$distributionName did not start offline in injectManifest mode",
+            )
+            assertEquals(expected = emptyList(), actual = chromium.errorsOnPage)
+        }
+    }
 }

@@ -45,4 +45,37 @@ class PwaBuildSpec {
             }
         }
     }
+
+    @ParameterizedTest(name = "should build {0} as a PWA in injectManifest mode")
+    @CsvSource(
+        textBlock = """
+            Wasm,               wasmJsBrowserDistribution,               build/dist/wasmJs/productionExecutable
+            Js,                 jsBrowserDistribution,                   build/dist/js/productionExecutable
+            Compatibility mode, composeCompatibilityBrowserDistribution, build/dist/composeWebCompatibility/productionExecutable
+""",
+    )
+    fun `should build each distribution as a PWA in injectManifest mode`(
+        distributionName: String,
+        taskName: String,
+        outputDirPath: String,
+    ) {
+        // Arrange
+        val webApp = WebApp.create(projectDir = projectDir, usesInjectManifest = true)
+        webApp.writeIndexHtml(sourceSetName = "webMain")
+
+        // Act
+        webApp.runTasks(taskName)
+
+        // Assert
+        DistributionServer(rootDir = projectDir.resolve(outputDirPath)).use { server ->
+            Chromium.open().use { chromium ->
+                chromium.visit(url = server.url)
+                assertEquals(
+                    expected = emptyList(),
+                    actual = chromium.installabilityErrors(),
+                    message = "Chromium cannot install $distributionName as a PWA in injectManifest mode",
+                )
+            }
+        }
+    }
 }
