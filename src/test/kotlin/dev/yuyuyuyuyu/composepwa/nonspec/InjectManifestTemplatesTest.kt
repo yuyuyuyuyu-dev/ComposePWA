@@ -45,10 +45,13 @@ class InjectManifestTemplatesTest {
             actual = projectDir.resolve("workbox-config.cjs").exists(),
             message = "the generateSW config was created in injectManifest mode",
         )
-        assertContains(
-            charSequence = projectDir.resolve(outputDirPath).resolve("serviceWorker.js").readText(),
-            other = "workbox.precaching.precacheAndRoute(",
+        val builtServiceWorker = projectDir.resolve(outputDirPath).resolve("serviceWorker.js").readText()
+        assertContains(charSequence = builtServiceWorker, other = "workbox.precaching.precacheAndRoute(")
+        assertFalse(
+            actual = builtServiceWorker.contains("self.__WB_MANIFEST"),
+            message = "the precache list was not injected",
         )
+        assertContains(charSequence = builtServiceWorker, other = "\"url\":\"index.html\"")
     }
 
     @ParameterizedTest(name = "should serve the Workbox libraries locally for {0} without precaching them")

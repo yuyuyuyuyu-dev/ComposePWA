@@ -26,6 +26,17 @@ class WebApp private constructor(
         projectDir.resolve(relativePath).apply { parentFile.mkdirs() }.writeText(content)
     }
 
+    fun replaceText(
+        relativePath: String,
+        oldText: String,
+        newText: String,
+    ) {
+        val file = projectDir.resolve(relativePath)
+        val content = file.readText()
+        check(oldText in content) { "$relativePath does not contain $oldText" }
+        file.writeText(content.replace(oldText, newText))
+    }
+
     fun append(
         relativePath: String,
         content: String,

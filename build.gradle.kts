@@ -54,6 +54,7 @@ dependencies {
     testImplementation(libs.kotlin.test.junit5)
     testImplementation(libs.archunit)
     testImplementation(libs.kotlinx.serialization.json)
+    testImplementation(libs.playwright)
     testRuntimeOnly(libs.junit.platformLauncher)
 }
 
@@ -73,10 +74,17 @@ publishing {
     }
 }
 
+val installChromiumForTests by tasks.registering(JavaExec::class) {
+    classpath = sourceSets.test.get().runtimeClasspath
+    mainClass = "com.microsoft.playwright.CLI"
+    args("install", "--no-shell", "chromium")
+}
+
 tasks.test {
     useJUnitPlatform()
     maxParallelForks = (Runtime.getRuntime().availableProcessors() / 4).coerceAtLeast(1)
-    dependsOn("publishAllPublicationsToPluginUnderTestRepository")
+    dependsOn("publishAllPublicationsToPluginUnderTestRepository", installChromiumForTests)
+    environment("PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD", "1")
     systemProperty("composePwa.pluginUnderTestRepository", pluginUnderTestRepository.toString())
     systemProperty("composePwa.version", version.toString())
     systemProperty("composePwa.npmToolingDirectory", rootDir.absolutePath)
