@@ -2,7 +2,7 @@ name: Update Compose Multiplatform
 
 on:
   schedule:
-    - cron: "31 7 * * *"
+    - cron: "7 22 * * *"
   workflow_dispatch:
 
 permissions: {}
