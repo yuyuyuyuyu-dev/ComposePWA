@@ -9,7 +9,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-class OfflineSpec {
+class DefaultSettingsSpec {
     @field:TempDir
     lateinit var projectDir: File
 
