@@ -17,6 +17,9 @@ ktlint {
 
 kotlin {
     jvmToolchain(21)
+    compilerOptions {
+        optIn.add("dev.yuyuyuyuyu.composepwa.ExperimentalInjectManifest")
+    }
 }
 
 group = "dev.yuyuyuyuyu"

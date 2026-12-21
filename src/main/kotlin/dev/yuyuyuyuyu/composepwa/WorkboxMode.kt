@@ -10,6 +10,8 @@ enum class WorkboxMode(
         workboxConfigFileName = "workbox-config.cjs",
         serviceWorkerSourceFileName = null,
     ),
+
+    @ExperimentalInjectManifest
     InjectManifest(
         command = "injectManifest",
         workboxConfigFileName = "workbox-inject-manifest-config.cjs",

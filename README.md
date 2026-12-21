@@ -97,8 +97,10 @@ To customize your PWA, edit `workbox-config.cjs`, `manifest.json`, or `icons/*`.
 To build the service worker with Workbox's `injectManifest` mode instead of `generateSW`, add this to `build.gradle.kts`:
 
 ```kotlin
+import dev.yuyuyuyuyu.composepwa.ExperimentalInjectManifest
 import dev.yuyuyuyuyu.composepwa.WorkboxMode
 
+@OptIn(ExperimentalInjectManifest::class)
 composePwa {
     workboxMode = WorkboxMode.InjectManifest
 }
