@@ -36,4 +36,27 @@ class WorkboxConfigPlaceholderTest {
             other = "In workbox-config.cjs, set globDirectory back to \"set-by-composepwa\".",
         )
     }
+
+    @Test
+    fun `should ask to set swSrc back to the placeholder in injectManifest mode`() {
+        // Arrange
+        val webApp = WebApp.create(projectDir = projectDir, usesInjectManifest = true)
+        webApp.writeIndexHtml(sourceSetName = "webMain")
+        val changedConfig =
+            readBundledFile(fileName = "workbox-inject-manifest-config.cjs").replace(
+                "swSrc: \"set-by-composepwa\"",
+                "swSrc: \"serviceWorker.js\"",
+            )
+        assertContains(charSequence = changedConfig, other = "swSrc: \"serviceWorker.js\"")
+        webApp.write(relativePath = "workbox-inject-manifest-config.cjs", content = changedConfig)
+
+        // Act
+        val result = webApp.runTasksExpectingFailure("wasmJsBrowserDistribution")
+
+        // Assert
+        assertContains(
+            charSequence = result.output,
+            other = "In workbox-inject-manifest-config.cjs, set swSrc back to \"set-by-composepwa\".",
+        )
+    }
 }

@@ -48,9 +48,8 @@ abstract class InitWorkboxConfig : DefaultTask() {
 
         val workboxConfigFile = projectDir.resolve(workboxConfigFileName.get())
         copyBundledFileIfMissing(destFile = workboxConfigFile)
-        serviceWorkerSourceFileName.orNull?.let { fileName ->
-            copyBundledFileIfMissing(destFile = projectDir.resolve(fileName))
-        }
+        val serviceWorkerSourceFile = serviceWorkerSourceFileName.orNull?.let { projectDir.resolve(it) }
+        serviceWorkerSourceFile?.let { copyBundledFileIfMissing(destFile = it) }
 
         val generatedConfigFile = generatedWorkboxConfigFile.get().asFile
         generatedConfigFile.parentFile.mkdirs()
@@ -58,6 +57,7 @@ abstract class InitWorkboxConfig : DefaultTask() {
             generatedWorkboxConfig(
                 workboxConfigFile = workboxConfigFile,
                 distributionDir = distributionDirectory.get().asFile,
+                serviceWorkerSourceFile = serviceWorkerSourceFile,
             ),
         )
     }

@@ -131,6 +131,7 @@ class WebApp private constructor(
         ): String =
             buildString {
                 if (usesInjectManifest) {
+                    appendLine("import dev.yuyuyuyuyu.composepwa.ExperimentalInjectManifest")
                     appendLine("import dev.yuyuyuyuyu.composepwa.WorkboxMode")
                 }
                 appendLine("import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl")
@@ -166,6 +167,7 @@ class WebApp private constructor(
                 appendLine("}")
                 if (usesInjectManifest) {
                     appendLine()
+                    appendLine("@OptIn(ExperimentalInjectManifest::class)")
                     appendLine("composePwa {")
                     appendLine("    workboxMode = WorkboxMode.InjectManifest")
                     appendLine("}")
