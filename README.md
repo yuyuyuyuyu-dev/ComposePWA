@@ -7,6 +7,11 @@
 [![Deploy to GitHub Pages as PWA](https://github.com/yuyuyuyuyu-dev/ComposePWA/actions/workflows/deploy-to-github-pages-as-pwa.yml/badge.svg)](https://github.com/yuyuyuyuyu-dev/ComposePWA/actions/workflows/deploy-to-github-pages-as-pwa.yml)
 [![Last commit](https://img.shields.io/github/last-commit/yuyuyuyuyu-dev/ComposePWA)](https://github.com/yuyuyuyuyu-dev/ComposePWA/commits/main)
 [![Renovate](https://img.shields.io/badge/Renovate-enabled-brightgreen?logo=renovate)](renovate.json)
+[![Checked with detekt](https://img.shields.io/badge/checked_with-detekt-7F52FF?logo=kotlin&logoColor=white)](https://detekt.dev)
+[![Checked with ktlint](https://img.shields.io/badge/checked_with-ktlint-7F52FF?logo=kotlin&logoColor=white)](https://ktlint.github.io/)
+[![Checked with Biome](https://img.shields.io/badge/checked_with-Biome-60A5FA?logo=biome&logoColor=white)](https://biomejs.dev)
+[![Checked with Prettier](https://img.shields.io/badge/checked_with-Prettier-F7B93E?logo=prettier&logoColor=white)](https://prettier.io)
+[![Checked with ESLint](https://img.shields.io/badge/checked_with-ESLint-4B32C3?logo=eslint&logoColor=white)](https://eslint.org)
 <a href="https://jetc.dev/issues/273.html"><img src="https://img.shields.io/badge/As_Seen_In-jetc.dev_Newsletter_Issue_%23273-blue?logo=Jetpack+Compose&amp;logoColor=white" alt="As Seen In - jetc.dev Newsletter Issue #273"></a>
 
 A Gradle plugin that builds your Compose Multiplatform web app as a progressive web app (PWA).
