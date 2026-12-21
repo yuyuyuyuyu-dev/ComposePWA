@@ -1,7 +1,11 @@
 # ComposePWA
 
+[![Gradle Plugin Portal](https://img.shields.io/gradle-plugin-portal/v/dev.yuyuyuyuyu.composepwa?label=Gradle%20Plugin%20Portal)](https://plugins.gradle.org/plugin/dev.yuyuyuyuyu.composepwa)
+[![License](https://img.shields.io/github/license/yuyuyuyuyu-dev/ComposePWA)](LICENSE)
 [![Publish](https://github.com/yuyuyuyuyu-dev/ComposePWA/actions/workflows/publish.yml/badge.svg)](https://github.com/yuyuyuyuyu-dev/ComposePWA/actions/workflows/publish.yml)
 [![CI](https://github.com/yuyuyuyuyu-dev/ComposePWA/actions/workflows/ci.yml/badge.svg)](https://github.com/yuyuyuyuyu-dev/ComposePWA/actions/workflows/ci.yml)
+[![Deploy to GitHub Pages as PWA](https://github.com/yuyuyuyuyu-dev/ComposePWA/actions/workflows/deploy-to-github-pages-as-pwa.yml/badge.svg)](https://github.com/yuyuyuyuyu-dev/ComposePWA/actions/workflows/deploy-to-github-pages-as-pwa.yml)
+[![Last commit](https://img.shields.io/github/last-commit/yuyuyuyuyu-dev/ComposePWA)](https://github.com/yuyuyuyuyu-dev/ComposePWA/commits/main)
 <a href="https://jetc.dev/issues/273.html"><img src="https://img.shields.io/badge/As_Seen_In-jetc.dev_Newsletter_Issue_%23273-blue?logo=Jetpack+Compose&amp;logoColor=white" alt="As Seen In - jetc.dev Newsletter Issue #273"></a>
 
 A Gradle plugin that builds your Compose Multiplatform web app as a progressive web app (PWA).
