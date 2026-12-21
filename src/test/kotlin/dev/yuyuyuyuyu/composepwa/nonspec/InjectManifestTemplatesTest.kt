@@ -51,7 +51,7 @@ class InjectManifestTemplatesTest {
             actual = builtServiceWorker.contains("self.__WB_MANIFEST"),
             message = "the precache list was not injected",
         )
-        assertContains(charSequence = builtServiceWorker, other = "\"url\":\"index.html\"")
+        assertContains(charSequence = builtServiceWorker, other = """"url":"index.html"""")
     }
 
     @ParameterizedTest(name = "should serve the Workbox libraries locally for {0} without precaching them")
@@ -79,7 +79,7 @@ class InjectManifestTemplatesTest {
         }
         val serviceWorker = dist.resolve("serviceWorker.js").readText()
         assertFalse(
-            actual = serviceWorker.contains("\"url\":\"workbox/"),
+            actual = serviceWorker.contains(""""url":"workbox/"""),
             message = "the Workbox libraries are in the precache list",
         )
         assertFalse(

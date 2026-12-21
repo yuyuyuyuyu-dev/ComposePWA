@@ -16,7 +16,7 @@ class SpreadAssetsTest {
     @Test
     fun `should work even if PWA assets are scattered across source sets`() {
         // Arrange
-        val ownManifest = "{ \"name\": \"own manifest in webMain\" }\n"
+        val ownManifest = """{ "name": "own manifest in webMain" }"""
         val ownIcon = "own icon in commonMain\n"
         val webApp = WebApp.create(projectDir = projectDir)
         webApp.writeIndexHtml(sourceSetName = "wasmJsMain")

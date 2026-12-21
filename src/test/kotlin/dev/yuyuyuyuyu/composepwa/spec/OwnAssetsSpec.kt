@@ -14,7 +14,7 @@ class OwnAssetsSpec {
     @Test
     fun `should not touch the project's own PWA assets`() {
         // Arrange
-        val ownManifest = "{ \"name\": \"own manifest\" }\n"
+        val ownManifest = """{ "name": "own manifest" }"""
         val ownServiceWorkerRegistration = "// own service worker registration\n"
         val ownIcon = "own icon\n"
         val webApp = WebApp.create(projectDir = projectDir)
