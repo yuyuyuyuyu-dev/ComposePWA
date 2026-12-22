@@ -35,7 +35,7 @@ class InjectManifestOwnServiceWorkerTest {
             val serviceWorker =
                 projectDir.resolve(outputDirPath).resolve("serviceWorker.js").readText()
             assertContains(charSequence = serviceWorker, other = "// own service worker")
-            assertContains(charSequence = serviceWorker, other = "\"url\":\"index.html\"")
+            assertContains(charSequence = serviceWorker, other = """"url":"index.html"""")
         }
     }
 }

@@ -1,6 +1,6 @@
 [versions]
 archunit = "1.5.1"
-detekt = "1.23.8"
+detekt = "2.0.0-alpha.8"
 gradlePluginPublish = "2.2.1"
 jsoup = "1.24.1"
 junit = "6.1.3"
@@ -27,7 +27,7 @@ nodeGradle-plugin = { module = "com.github.node-gradle.node:com.github.node-grad
 playwright = { module = "com.microsoft.playwright:playwright", version.ref = "playwright" }
 
 [plugins]
-detekt = { id = "io.gitlab.arturbosch.detekt", version.ref = "detekt" }
+detekt = { id = "dev.detekt", version.ref = "detekt" }
 gradlePluginPublish = { id = "com.gradle.plugin-publish", version.ref = "gradlePluginPublish" }
 kotlinJvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 ktlint = { id = "org.jlleitschuh.gradle.ktlint", version.ref = "ktlint" }

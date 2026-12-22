@@ -23,14 +23,18 @@ class CustomizationSpec {
         webApp.runTasks("wasmJsBrowserDistribution")
         webApp.replaceText(
             relativePath = "src/webMain/resources/manifest.json",
-            oldText = "\"name\": \"Compose Multiplatform PWA\"",
-            newText = "\"name\": \"Customized PWA\"",
+            oldText = """"name": "Compose Multiplatform PWA"""",
+            newText = """"name": "Customized PWA"""",
         )
         webApp.write(relativePath = "src/webMain/resources/icons/icon-192x192.png", content = customizedIcon)
         webApp.replaceText(
             relativePath = "workbox-config.cjs",
             oldText = "skipWaiting: true,",
-            newText = "cacheId: \"customized-pwa\",\n  skipWaiting: true,",
+            newText =
+                """
+                cacheId: "customized-pwa",
+                skipWaiting: true,
+                """.trimIndent(),
         )
 
         // Act
@@ -62,10 +66,12 @@ class CustomizationSpec {
         webApp.runTasks("wasmJsBrowserDistribution")
         webApp.replaceText(
             relativePath = "serviceWorker.js",
-            oldText = "workbox.setConfig({ modulePathPrefix: \"workbox/\" });\n",
+            oldText = """workbox.setConfig({ modulePathPrefix: "workbox/" });""",
             newText =
-                "workbox.setConfig({ modulePathPrefix: \"workbox/\" });\n" +
-                    "workbox.core.setCacheNameDetails({ prefix: \"customized-pwa\" });\n",
+                """
+                workbox.setConfig({ modulePathPrefix: "workbox/" });
+                workbox.core.setCacheNameDetails({ prefix: "customized-pwa" });
+                """.trimIndent(),
         )
 
         // Act

@@ -23,7 +23,7 @@ class CrossTargetCreationTest {
         )
         webApp.write(
             relativePath = "src/wasmJsMain/resources/manifest.json",
-            content = "{ \"name\": \"wasm-specific manifest\" }\n",
+            content = """{ "name": "wasm-specific manifest" }""",
         )
         webApp.write(relativePath = "src/wasmJsMain/resources/icons/icon-192x192.png", content = "wasm-specific icon\n")
 
