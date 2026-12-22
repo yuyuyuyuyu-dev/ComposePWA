@@ -1,6 +1,6 @@
 package dev.yuyuyuyuyu.composepwa.nonspec
 
-import dev.yuyuyuyuyu.composepwa.spec.support.WebApp
+import dev.yuyuyuyuyu.composepwa.nonspec.support.NonSpecWebApp
 import org.junit.jupiter.api.io.TempDir
 import java.io.File
 import kotlin.test.Test
@@ -14,7 +14,7 @@ class MissingIndexHtmlTest {
     @Test
     fun `should fail helpfully when index html is missing from a Wasm build`() {
         // Arrange
-        val webApp = WebApp.create(projectDir = projectDir)
+        val webApp = NonSpecWebApp.create(projectDir = projectDir)
 
         // Act
         val result = webApp.runTasksExpectingFailure("wasmJsBrowserDistribution")
@@ -33,7 +33,7 @@ class MissingIndexHtmlTest {
     @Test
     fun `should fail helpfully when index html is missing from a JS build`() {
         // Arrange
-        val webApp = WebApp.create(projectDir = projectDir)
+        val webApp = NonSpecWebApp.create(projectDir = projectDir)
 
         // Act
         val result = webApp.runTasksExpectingFailure("jsBrowserDistribution")

@@ -1,6 +1,6 @@
 package dev.yuyuyuyuyu.composepwa.nonspec
 
-import dev.yuyuyuyuyu.composepwa.spec.support.WebApp
+import dev.yuyuyuyuyu.composepwa.nonspec.support.NonSpecWebApp
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -70,7 +70,7 @@ class PnpmInitTest {
     @Test
     fun `should build after pnpm init with kotlin js yarn turned off`() {
         // Arrange
-        val webApp = WebApp.create(projectDir = projectDir)
+        val webApp = NonSpecWebApp.create(projectDir = projectDir)
         webApp.writeIndexHtml(sourceSetName = "webMain")
         runPnpmInit()
         assertPnpmInitWroteTheFieldsThisTestIsAbout()
@@ -86,7 +86,7 @@ class PnpmInitTest {
     @Test
     fun `should build after pnpm init with the Yarn Corepack check skipped`() {
         // Arrange
-        val webApp = WebApp.create(projectDir = projectDir)
+        val webApp = NonSpecWebApp.create(projectDir = projectDir)
         webApp.writeIndexHtml(sourceSetName = "webMain")
         runPnpmInit()
         assertPnpmInitWroteTheFieldsThisTestIsAbout()

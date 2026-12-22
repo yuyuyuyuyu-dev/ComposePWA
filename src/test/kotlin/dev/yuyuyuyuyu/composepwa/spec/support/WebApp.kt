@@ -7,16 +7,21 @@ import java.nio.channels.FileChannel
 import java.nio.channels.FileLock
 import java.nio.file.StandardOpenOption
 
-class WebApp private constructor(
+open class WebApp protected constructor(
     val projectDir: File,
+    usesInjectManifest: Boolean,
 ) {
+    init {
+        write(relativePath = "settings.gradle.kts", content = settingsScript())
+        write(relativePath = "build.gradle.kts", content = buildScript(usesInjectManifest = usesInjectManifest))
+        write(relativePath = "gradle.properties", content = GRADLE_PROPERTIES)
+        write(relativePath = "src/webMain/kotlin/main.kt", content = MAIN_KT)
+    }
+
     fun resourcesDir(sourceSetName: String): File = projectDir.resolve("src/$sourceSetName/resources")
 
-    fun writeIndexHtml(
-        sourceSetName: String,
-        html: String = INDEX_HTML,
-    ) {
-        write(relativePath = "src/$sourceSetName/resources/index.html", content = html)
+    fun writeIndexHtml(sourceSetName: String) {
+        write(relativePath = "src/$sourceSetName/resources/index.html", content = INDEX_HTML)
     }
 
     fun write(
@@ -37,33 +42,15 @@ class WebApp private constructor(
         file.writeText(content.replace(oldText, newText))
     }
 
-    fun append(
-        relativePath: String,
-        content: String,
-    ) {
-        projectDir.resolve(relativePath).apply { parentFile.mkdirs() }.appendText(content)
-    }
+    fun runTasks(vararg taskNames: String): BuildResult = runner(taskNames = taskNames).build()
 
-    fun runTasks(
-        vararg taskNames: String,
-        extraEnvironment: Map<String, String> = emptyMap(),
-    ): BuildResult = runner(taskNames = taskNames, extraEnvironment = extraEnvironment).build()
-
-    fun runTasksExpectingFailure(vararg taskNames: String): BuildResult = runner(taskNames = taskNames).buildAndFail()
-
-    private fun runner(
-        taskNames: Array<out String>,
-        extraEnvironment: Map<String, String> = emptyMap(),
-    ): GradleRunner {
-        val runner =
-            GradleRunner
-                .create()
-                .withProjectDir(projectDir)
-                .withTestKitDir(testKitDir)
-                .withArguments(*taskNames)
-                .forwardOutput()
-        return if (extraEnvironment.isEmpty()) runner else runner.withEnvironment(System.getenv() + extraEnvironment)
-    }
+    protected fun runner(vararg taskNames: String): GradleRunner =
+        GradleRunner
+            .create()
+            .withProjectDir(projectDir)
+            .withTestKitDir(testKitDir)
+            .withArguments(*taskNames)
+            .forwardOutput()
 
     companion object {
         private val pluginUnderTestRepository = System.getProperty("composePwa.pluginUnderTestRepository")
@@ -90,19 +77,8 @@ class WebApp private constructor(
 
         fun create(
             projectDir: File,
-            hasJsTarget: Boolean = true,
             usesInjectManifest: Boolean = false,
-        ): WebApp {
-            val webApp = WebApp(projectDir)
-            webApp.write(relativePath = "settings.gradle.kts", content = settingsScript())
-            webApp.write(
-                relativePath = "build.gradle.kts",
-                content = buildScript(hasJsTarget = hasJsTarget, usesInjectManifest = usesInjectManifest),
-            )
-            webApp.write(relativePath = "gradle.properties", content = GRADLE_PROPERTIES)
-            webApp.write(relativePath = "src/webMain/kotlin/main.kt", content = MAIN_KT)
-            return webApp
-        }
+        ): WebApp = WebApp(projectDir = projectDir, usesInjectManifest = usesInjectManifest)
 
         private fun settingsScript(): String =
             """
@@ -125,10 +101,7 @@ class WebApp private constructor(
 
             """.trimIndent()
 
-        private fun buildScript(
-            hasJsTarget: Boolean,
-            usesInjectManifest: Boolean,
-        ): String =
+        private fun buildScript(usesInjectManifest: Boolean): String =
             buildString {
                 if (usesInjectManifest) {
                     appendLine("import dev.yuyuyuyuyu.composepwa.ExperimentalInjectManifest")
@@ -144,13 +117,11 @@ class WebApp private constructor(
                 appendLine("}")
                 appendLine()
                 appendLine("kotlin {")
-                if (hasJsTarget) {
-                    appendLine("    js {")
-                    appendLine("        browser()")
-                    appendLine("        binaries.executable()")
-                    appendLine("    }")
-                    appendLine()
-                }
+                appendLine("    js {")
+                appendLine("        browser()")
+                appendLine("        binaries.executable()")
+                appendLine("    }")
+                appendLine()
                 appendLine("    @OptIn(ExperimentalWasmDsl::class)")
                 appendLine("    wasmJs {")
                 appendLine("        browser()")

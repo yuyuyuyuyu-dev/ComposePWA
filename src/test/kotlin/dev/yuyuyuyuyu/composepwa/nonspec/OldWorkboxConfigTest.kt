@@ -1,6 +1,6 @@
 package dev.yuyuyuyuyu.composepwa.nonspec
 
-import dev.yuyuyuyuyu.composepwa.spec.support.WebApp
+import dev.yuyuyuyuyu.composepwa.nonspec.support.NonSpecWebApp
 import org.junit.jupiter.api.io.TempDir
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.CsvSource
@@ -19,7 +19,7 @@ class OldWorkboxConfigTest {
         oldConfigBaseName: String,
     ) {
         // Arrange
-        val webApp = WebApp.create(projectDir = projectDir)
+        val webApp = NonSpecWebApp.create(projectDir = projectDir)
         webApp.writeIndexHtml(sourceSetName = "webMain")
         webApp.write(relativePath = "$oldConfigBaseName.js", content = "// edited config\n")
 
