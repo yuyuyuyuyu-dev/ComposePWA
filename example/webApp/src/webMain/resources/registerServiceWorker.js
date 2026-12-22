@@ -4,7 +4,7 @@
       navigator.serviceWorker
         .register("service-worker.js")
         .then((registration) => {
-          console.log("Service Worker registerd!");
+          console.log("Service Worker registered!");
           console.log(`scope: ${registration.scope}`);
         })
         .catch((error) => {
