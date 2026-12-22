@@ -1,6 +1,6 @@
 package dev.yuyuyuyuyu.composepwa.nonspec
 
-import dev.yuyuyuyuyu.composepwa.spec.support.Chromium
+import dev.yuyuyuyuyu.composepwa.nonspec.support.NonSpecChromium
 import dev.yuyuyuyuyu.composepwa.spec.support.DistributionServer
 import dev.yuyuyuyuyu.composepwa.spec.support.WebApp
 import org.junit.jupiter.api.io.TempDir
@@ -31,7 +31,7 @@ class OldServiceWorkerTest {
         webApp.runTasks("wasmJsBrowserDistribution")
         assertFalse(actual = dist.resolve("service-worker.js").exists())
         DistributionServer(rootDir = dist).use { server ->
-            Chromium.open().use { chromium ->
+            NonSpecChromium.open().use { chromium ->
                 chromium.visit(url = server.url)
                 chromium.waitForServiceWorkerToControlPage()
                 webApp.replaceText(relativePath = "build.gradle.kts", oldText = oldPlugin, newText = currentPlugin)

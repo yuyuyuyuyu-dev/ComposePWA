@@ -1,6 +1,6 @@
 package dev.yuyuyuyuyu.composepwa.nonspec
 
-import dev.yuyuyuyuyu.composepwa.spec.support.WebApp
+import dev.yuyuyuyuyu.composepwa.nonspec.support.NonSpecWebApp
 import dev.yuyuyuyuyu.composepwa.spec.support.readBundledFile
 import org.junit.jupiter.api.io.TempDir
 import java.io.File
@@ -14,7 +14,7 @@ class WorkboxConfigPlaceholderTest {
     @Test
     fun `should ask to set globDirectory back to the placeholder`() {
         // Arrange
-        val webApp = WebApp.create(projectDir = projectDir)
+        val webApp = NonSpecWebApp.create(projectDir = projectDir)
         webApp.writeIndexHtml(sourceSetName = "webMain")
         val changedConfig =
             readBundledFile(fileName = "workbox-config.cjs").replace(
@@ -40,7 +40,7 @@ class WorkboxConfigPlaceholderTest {
     @Test
     fun `should ask to set swSrc back to the placeholder in injectManifest mode`() {
         // Arrange
-        val webApp = WebApp.create(projectDir = projectDir, usesInjectManifest = true)
+        val webApp = NonSpecWebApp.create(projectDir = projectDir, usesInjectManifest = true)
         webApp.writeIndexHtml(sourceSetName = "webMain")
         val changedConfig =
             readBundledFile(fileName = "workbox-inject-manifest-config.cjs").replace(

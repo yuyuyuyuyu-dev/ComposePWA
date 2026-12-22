@@ -1,6 +1,6 @@
 package dev.yuyuyuyuyu.composepwa.nonspec
 
-import dev.yuyuyuyuyu.composepwa.spec.support.WebApp
+import dev.yuyuyuyuyu.composepwa.nonspec.support.NonSpecWebApp
 import org.junit.jupiter.api.io.TempDir
 import java.io.File
 import kotlin.test.Test
@@ -13,7 +13,7 @@ class InjectManifestOptInTest {
     @Test
     fun `should refuse injectManifest mode without the opt-in`() {
         // Arrange
-        val webApp = WebApp.create(projectDir = projectDir, usesInjectManifest = true)
+        val webApp = NonSpecWebApp.create(projectDir = projectDir, usesInjectManifest = true)
         webApp.writeIndexHtml(sourceSetName = "webMain")
         webApp.replaceText(
             relativePath = "build.gradle.kts",

@@ -1,5 +1,6 @@
 package dev.yuyuyuyuyu.composepwa.nonspec
 
+import dev.yuyuyuyuyu.composepwa.nonspec.support.NonSpecWebApp
 import dev.yuyuyuyuyu.composepwa.spec.support.WebApp
 import org.gradle.testkit.runner.TaskOutcome
 import org.junit.jupiter.api.io.TempDir
@@ -36,7 +37,8 @@ class CompatibilityDistributionTest {
     @Test
     fun `should build nothing for the compatibility distribution of a Wasm-only app`() {
         // Arrange
-        val webApp = WebApp.create(projectDir = projectDir, hasJsTarget = false)
+        val webApp = NonSpecWebApp.create(projectDir = projectDir)
+        webApp.removeJsTarget()
         webApp.writeIndexHtml(sourceSetName = "webMain")
 
         // Act

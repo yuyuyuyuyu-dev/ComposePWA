@@ -1,5 +1,6 @@
 package dev.yuyuyuyuyu.composepwa.nonspec
 
+import dev.yuyuyuyuyu.composepwa.nonspec.support.NonSpecWebApp
 import dev.yuyuyuyuyu.composepwa.spec.support.INDEX_HTML
 import dev.yuyuyuyuyu.composepwa.spec.support.WebApp
 import org.junit.jupiter.api.io.TempDir
@@ -51,7 +52,7 @@ class IndexHtmlTagsTest {
     @Test
     fun `should add only the missing tag`() {
         // Arrange
-        val webApp = WebApp.create(projectDir = projectDir)
+        val webApp = NonSpecWebApp.create(projectDir = projectDir)
         webApp.writeIndexHtml(
             sourceSetName = "webMain",
             html =
@@ -93,7 +94,7 @@ class IndexHtmlTagsTest {
     @Test
     fun `should keep the CRLF line endings of index html`() {
         // Arrange
-        val webApp = WebApp.create(projectDir = projectDir)
+        val webApp = NonSpecWebApp.create(projectDir = projectDir)
         webApp.writeIndexHtml(sourceSetName = "webMain", html = INDEX_HTML.replace("\n", "\r\n"))
 
         // Act

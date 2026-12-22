@@ -7,10 +7,9 @@ import com.microsoft.playwright.Playwright
 import java.io.File
 import kotlin.io.path.createTempDirectory
 
-class Chromium private constructor(
-    private val playwright: Playwright,
-    private val profileDir: File,
-) : AutoCloseable {
+open class Chromium protected constructor() : AutoCloseable {
+    private val playwright: Playwright = Playwright.create()
+    private val profileDir: File = createTempDirectory(prefix = "chromium-profile").toFile()
     private val browser: BrowserContext =
         playwright
             .chromium()
@@ -18,7 +17,7 @@ class Chromium private constructor(
                 profileDir.toPath(),
                 BrowserType.LaunchPersistentContextOptions().setChannel("chromium"),
             )
-    private val page: Page = browser.pages().first()
+    protected val page: Page = browser.pages().first()
     private val pageErrors = mutableListOf<String>().also { pageErrors -> page.onPageError { pageErrors += it } }
 
     val errorsOnPage: List<String> get() = pageErrors.toList()
@@ -60,16 +59,6 @@ class Chromium private constructor(
         page.reload()
     }
 
-    fun title(): String = page.title()
-
-    fun reloadUntilTitleIs(title: String) {
-        repeat(MAX_RELOADS) {
-            page.reload()
-            if (page.title() == title) return
-            page.waitForTimeout(MILLISECONDS_BETWEEN_RELOADS)
-        }
-    }
-
     fun hasStartedApp(): Boolean = runCatching { page.locator("canvas").waitFor() }.isSuccess
 
     override fun close() {
@@ -79,13 +68,6 @@ class Chromium private constructor(
     }
 
     companion object {
-        private const val MAX_RELOADS = 10
-        private const val MILLISECONDS_BETWEEN_RELOADS = 1000.0
-
-        fun open(): Chromium =
-            Chromium(
-                playwright = Playwright.create(),
-                profileDir = createTempDirectory(prefix = "chromium-profile").toFile(),
-            )
+        fun open(): Chromium = Chromium()
     }
 }
