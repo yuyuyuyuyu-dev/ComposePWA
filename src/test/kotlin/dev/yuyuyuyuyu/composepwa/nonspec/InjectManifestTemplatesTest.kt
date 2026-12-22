@@ -34,8 +34,8 @@ class InjectManifestTemplatesTest {
 
         // Assert
         assertEquals(
-            expected = readBundledFile(fileName = "serviceWorker.js"),
-            actual = projectDir.resolve("compose-pwa/serviceWorker.js").readText(),
+            expected = readBundledFile(fileName = "base-service-worker.js"),
+            actual = projectDir.resolve("compose-pwa/base-service-worker.js").readText(),
         )
         assertEquals(
             expected = readBundledFile(fileName = "workbox-inject-manifest-config.cjs"),
@@ -45,7 +45,7 @@ class InjectManifestTemplatesTest {
             actual = projectDir.resolve("compose-pwa/workbox-config.cjs").exists(),
             message = "the generateSW config was created in injectManifest mode",
         )
-        val builtServiceWorker = projectDir.resolve(outputDirPath).resolve("serviceWorker.js").readText()
+        val builtServiceWorker = projectDir.resolve(outputDirPath).resolve("service-worker.js").readText()
         assertContains(charSequence = builtServiceWorker, other = "workbox.precaching.precacheAndRoute(")
         assertFalse(
             actual = builtServiceWorker.contains("self.__WB_MANIFEST"),
@@ -77,7 +77,7 @@ class InjectManifestTemplatesTest {
         listOf("workbox-sw", "workbox-core.prod", "workbox-precaching.prod").forEach { module ->
             assertTrue(actual = dist.resolve("workbox/$module.js").isFile, message = "workbox/$module.js")
         }
-        val serviceWorker = dist.resolve("serviceWorker.js").readText()
+        val serviceWorker = dist.resolve("service-worker.js").readText()
         assertFalse(
             actual = serviceWorker.contains(""""url":"workbox/"""),
             message = "the Workbox libraries are in the precache list",

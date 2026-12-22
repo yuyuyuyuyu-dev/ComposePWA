@@ -15,7 +15,7 @@ export default [
 		},
 	},
 	{
-		files: ["**/serviceWorker.js"],
+		files: ["**/base-service-worker.js"],
 		languageOptions: {
 			sourceType: "script",
 			globals: { ...globals.serviceworker, workbox: "readonly" },

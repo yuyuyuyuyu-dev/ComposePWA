@@ -14,7 +14,7 @@ internal fun generatedWorkboxConfig(
     val valuesSetByComposePwa =
         buildMap {
             put("globDirectory", distributionDir.absolutePath)
-            put("swDest", distributionDir.resolve("serviceWorker.js").absolutePath)
+            put("swDest", distributionDir.resolve(SERVICE_WORKER_FILE_NAME).absolutePath)
             serviceWorkerSourceFile?.let { put("swSrc", it.absolutePath) }
         }
     val placeholder = JsonOutput.toJson(WORKBOX_CONFIG_PLACEHOLDER)

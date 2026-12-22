@@ -17,6 +17,6 @@ enum class WorkboxMode(
     InjectManifest(
         command = "injectManifest",
         workboxConfigPath = "$WORKBOX_INPUTS_DIR_PATH/workbox-inject-manifest-config.cjs",
-        serviceWorkerSourcePath = "$WORKBOX_INPUTS_DIR_PATH/serviceWorker.js",
+        serviceWorkerSourcePath = "$WORKBOX_INPUTS_DIR_PATH/base-service-worker.js",
     ),
 }

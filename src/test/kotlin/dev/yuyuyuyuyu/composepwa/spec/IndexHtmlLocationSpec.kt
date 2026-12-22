@@ -38,7 +38,7 @@ class IndexHtmlLocationSpec {
 
         // Assert
         val resources = webApp.resourcesDir(sourceSetName = sourceSetName)
-        assertTrue(actual = projectDir.resolve(outputDirPath).resolve("serviceWorker.js").isFile)
+        assertTrue(actual = projectDir.resolve(outputDirPath).resolve("service-worker.js").isFile)
         assertEquals(
             expected = readBundledFile(fileName = "manifest.json"),
             actual = resources.resolve("manifest.json").readText(),

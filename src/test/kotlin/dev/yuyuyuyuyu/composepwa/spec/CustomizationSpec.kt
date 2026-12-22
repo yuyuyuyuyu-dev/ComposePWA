@@ -65,7 +65,7 @@ class CustomizationSpec {
         webApp.writeIndexHtml(sourceSetName = "webMain")
         webApp.runTasks("wasmJsBrowserDistribution")
         webApp.replaceText(
-            relativePath = "compose-pwa/serviceWorker.js",
+            relativePath = "compose-pwa/base-service-worker.js",
             oldText = """workbox.setConfig({ modulePathPrefix: "workbox/" });""",
             newText =
                 """

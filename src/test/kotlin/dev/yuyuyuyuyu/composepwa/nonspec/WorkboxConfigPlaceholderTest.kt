@@ -45,9 +45,9 @@ class WorkboxConfigPlaceholderTest {
         val changedConfig =
             readBundledFile(fileName = "workbox-inject-manifest-config.cjs").replace(
                 "swSrc: \"set-by-composepwa\"",
-                "swSrc: \"serviceWorker.js\"",
+                "swSrc: \"base-service-worker.js\"",
             )
-        assertContains(charSequence = changedConfig, other = "swSrc: \"serviceWorker.js\"")
+        assertContains(charSequence = changedConfig, other = "swSrc: \"base-service-worker.js\"")
         webApp.write(relativePath = "compose-pwa/workbox-inject-manifest-config.cjs", content = changedConfig)
 
         // Act

@@ -61,8 +61,8 @@ class PnpmInitTest {
             "build/dist/js/productionExecutable",
         ).forEach { outputDirPath ->
             assertTrue(
-                actual = projectDir.resolve(outputDirPath).resolve("serviceWorker.js").isFile,
-                message = "serviceWorker.js in $outputDirPath",
+                actual = projectDir.resolve(outputDirPath).resolve("service-worker.js").isFile,
+                message = "service-worker.js in $outputDirPath",
             )
         }
     }
