@@ -49,6 +49,6 @@ class SpreadAssetsTest {
             expected = readBundledFile(fileName = "registerServiceWorker.js"),
             actual = dist.resolve("registerServiceWorker.js").readText(),
         )
-        assertTrue(actual = dist.resolve("serviceWorker.js").isFile)
+        assertTrue(actual = dist.resolve("service-worker.js").isFile)
     }
 }

@@ -17,7 +17,7 @@ class InjectManifestOwnServiceWorkerTest {
         val ownServiceWorker = "// own service worker\nconsole.log(self.__WB_MANIFEST);\n"
         val webApp = WebApp.create(projectDir = projectDir, usesInjectManifest = true)
         webApp.writeIndexHtml(sourceSetName = "webMain")
-        webApp.write(relativePath = "compose-pwa/serviceWorker.js", content = ownServiceWorker)
+        webApp.write(relativePath = "compose-pwa/base-service-worker.js", content = ownServiceWorker)
 
         // Act
         webApp.runTasks("wasmJsBrowserDistribution", "jsBrowserDistribution")
@@ -25,15 +25,15 @@ class InjectManifestOwnServiceWorkerTest {
         // Assert
         assertEquals(
             expected = ownServiceWorker,
-            actual = projectDir.resolve("compose-pwa/serviceWorker.js").readText(),
-            message = "the project's own compose-pwa/serviceWorker.js was changed",
+            actual = projectDir.resolve("compose-pwa/base-service-worker.js").readText(),
+            message = "the project's own compose-pwa/base-service-worker.js was changed",
         )
         listOf(
             "build/dist/wasmJs/productionExecutable",
             "build/dist/js/productionExecutable",
         ).forEach { outputDirPath ->
             val serviceWorker =
-                projectDir.resolve(outputDirPath).resolve("serviceWorker.js").readText()
+                projectDir.resolve(outputDirPath).resolve("service-worker.js").readText()
             assertContains(charSequence = serviceWorker, other = "// own service worker")
             assertContains(charSequence = serviceWorker, other = """"url":"index.html"""")
         }

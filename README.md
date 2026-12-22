@@ -106,8 +106,8 @@ composePwa {
 }
 ```
 
-The plugin then creates `compose-pwa/serviceWorker.js` and `compose-pwa/workbox-inject-manifest-config.cjs` in the project directory.
-The service worker is built from `compose-pwa/serviceWorker.js`, with `self.__WB_MANIFEST` replaced by the list of files to precache.
+The plugin then creates `compose-pwa/base-service-worker.js` and `compose-pwa/workbox-inject-manifest-config.cjs` in the project directory.
+The service worker is built from `compose-pwa/base-service-worker.js`, with `self.__WB_MANIFEST` replaced by the list of files to precache.
 
 ### Tips
 

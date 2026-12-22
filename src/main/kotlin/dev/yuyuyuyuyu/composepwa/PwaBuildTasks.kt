@@ -48,6 +48,7 @@ private fun registerBuildAsPwaTask(
 ) {
     val emptyNpmPrefixDir = project.layout.buildDirectory.dir(EMPTY_NPM_PREFIX_DIR_PATH)
     val generatedWorkboxConfigFile = generatedWorkboxConfigFile(project = project, pwaBuild = pwaBuild)
+    val distributionDir = distributionDirectory(project = project, pwaBuild = pwaBuild)
     project.tasks.register(pwaBuild.buildAsPwaTaskName, NpmTask::class.java) { task ->
         task.group = COMPOSE_PWA_TASK_GROUP
         task.description = "Builds the output of ${pwaBuild.distributionTaskName} as a PWA."
@@ -65,7 +66,13 @@ private fun registerBuildAsPwaTask(
                 )
             },
         )
-        task.doFirst { emptyNpmPrefixDir.get().asFile.mkdirs() }
+        task.doFirst {
+            emptyNpmPrefixDir.get().asFile.mkdirs()
+            deleteOldServiceWorker(browserDistributionDir = distributionDir.get().asFile)
+        }
+        task.doLast {
+            placeOldServiceWorkerThatLoadsNewOne(browserDistributionDir = distributionDir.get().asFile)
+        }
     }
 }
 

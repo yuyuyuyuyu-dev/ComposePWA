@@ -40,7 +40,7 @@ class PwaAssetsTest {
         val resources = webApp.resourcesDir(sourceSetName = "webMain")
         val dist = projectDir.resolve(outputDirPath)
         assertTrue(
-            actual = dist.resolve("serviceWorker.js").isFile,
+            actual = dist.resolve("service-worker.js").isFile,
             message = "no service worker was built for $distributionName",
         )
         assertEquals(

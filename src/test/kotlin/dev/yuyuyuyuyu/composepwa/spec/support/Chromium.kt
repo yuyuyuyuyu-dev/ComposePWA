@@ -60,6 +60,16 @@ class Chromium private constructor(
         page.reload()
     }
 
+    fun title(): String = page.title()
+
+    fun reloadUntilTitleIs(title: String) {
+        repeat(MAX_RELOADS) {
+            page.reload()
+            if (page.title() == title) return
+            page.waitForTimeout(MILLISECONDS_BETWEEN_RELOADS)
+        }
+    }
+
     fun hasStartedApp(): Boolean = runCatching { page.locator("canvas").waitFor() }.isSuccess
 
     override fun close() {
@@ -69,6 +79,9 @@ class Chromium private constructor(
     }
 
     companion object {
+        private const val MAX_RELOADS = 10
+        private const val MILLISECONDS_BETWEEN_RELOADS = 1000.0
+
         fun open(): Chromium =
             Chromium(
                 playwright = Playwright.create(),
