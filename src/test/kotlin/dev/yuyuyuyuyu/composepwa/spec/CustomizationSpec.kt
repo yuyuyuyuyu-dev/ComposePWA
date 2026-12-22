@@ -28,7 +28,7 @@ class CustomizationSpec {
         )
         webApp.write(relativePath = "src/webMain/resources/icons/icon-192x192.png", content = customizedIcon)
         webApp.replaceText(
-            relativePath = "workbox-config.cjs",
+            relativePath = "compose-pwa/workbox-config.cjs",
             oldText = "skipWaiting: true,",
             newText =
                 """
@@ -65,7 +65,7 @@ class CustomizationSpec {
         webApp.writeIndexHtml(sourceSetName = "webMain")
         webApp.runTasks("wasmJsBrowserDistribution")
         webApp.replaceText(
-            relativePath = "serviceWorker.js",
+            relativePath = "compose-pwa/serviceWorker.js",
             oldText = """workbox.setConfig({ modulePathPrefix: "workbox/" });""",
             newText =
                 """

@@ -29,11 +29,11 @@ class OldWorkboxConfigTest {
         // Assert
         assertContains(
             charSequence = result.output,
-            other = "Move your settings from $oldConfigBaseName.js into workbox-config.cjs",
+            other = "Move your settings from $oldConfigBaseName.js into compose-pwa/workbox-config.cjs",
         )
         assertContains(charSequence = projectDir.resolve("$oldConfigBaseName.js").readText(), other = "edited config")
         assertFalse(
-            actual = projectDir.resolve("workbox-config.cjs").exists(),
+            actual = projectDir.resolve("compose-pwa/workbox-config.cjs").exists(),
             message = "a default config was created next to the old one",
         )
     }

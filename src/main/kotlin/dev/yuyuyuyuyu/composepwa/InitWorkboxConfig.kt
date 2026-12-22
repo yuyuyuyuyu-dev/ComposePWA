@@ -19,11 +19,11 @@ abstract class InitWorkboxConfig : DefaultTask() {
     abstract val projectDirectory: DirectoryProperty
 
     @get:Input
-    abstract val workboxConfigFileName: Property<String>
+    abstract val workboxConfigPath: Property<String>
 
     @get:Input
     @get:Optional
-    abstract val serviceWorkerSourceFileName: Property<String>
+    abstract val serviceWorkerSourcePath: Property<String>
 
     @get:Input
     @get:Optional
@@ -42,19 +42,20 @@ abstract class InitWorkboxConfig : DefaultTask() {
             failIfOldWorkboxConfigExists(
                 projectDir = projectDir,
                 oldFileName = oldFileName,
-                newFileName = workboxConfigFileName.get(),
+                newConfigPath = workboxConfigPath.get(),
             )
         }
 
-        val workboxConfigFile = projectDir.resolve(workboxConfigFileName.get())
+        val workboxConfigFile = projectDir.resolve(workboxConfigPath.get())
         copyBundledFileIfMissing(destFile = workboxConfigFile)
-        val serviceWorkerSourceFile = serviceWorkerSourceFileName.orNull?.let { projectDir.resolve(it) }
+        val serviceWorkerSourceFile = serviceWorkerSourcePath.orNull?.let { projectDir.resolve(it) }
         serviceWorkerSourceFile?.let { copyBundledFileIfMissing(destFile = it) }
 
         val generatedConfigFile = generatedWorkboxConfigFile.get().asFile
         generatedConfigFile.parentFile.mkdirs()
         generatedConfigFile.writeText(
             generatedWorkboxConfig(
+                workboxConfigPath = workboxConfigPath.get(),
                 workboxConfigFile = workboxConfigFile,
                 distributionDir = distributionDirectory.get().asFile,
                 serviceWorkerSourceFile = serviceWorkerSourceFile,
@@ -67,6 +68,7 @@ abstract class InitWorkboxConfig : DefaultTask() {
         val bundledFile =
             this::class.java.classLoader.getResource(destFile.name)
                 ?: throw GradleException("Error: ${destFile.name} is not found.")
+        destFile.parentFile.mkdirs()
         bundledFile.openStream().use { inputStream ->
             Files.copy(inputStream, destFile.toPath())
         }

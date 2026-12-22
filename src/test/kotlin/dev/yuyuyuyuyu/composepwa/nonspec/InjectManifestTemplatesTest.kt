@@ -35,14 +35,14 @@ class InjectManifestTemplatesTest {
         // Assert
         assertEquals(
             expected = readBundledFile(fileName = "serviceWorker.js"),
-            actual = projectDir.resolve("serviceWorker.js").readText(),
+            actual = projectDir.resolve("compose-pwa/serviceWorker.js").readText(),
         )
         assertEquals(
             expected = readBundledFile(fileName = "workbox-inject-manifest-config.cjs"),
-            actual = projectDir.resolve("workbox-inject-manifest-config.cjs").readText(),
+            actual = projectDir.resolve("compose-pwa/workbox-inject-manifest-config.cjs").readText(),
         )
         assertFalse(
-            actual = projectDir.resolve("workbox-config.cjs").exists(),
+            actual = projectDir.resolve("compose-pwa/workbox-config.cjs").exists(),
             message = "the generateSW config was created in injectManifest mode",
         )
         val builtServiceWorker = projectDir.resolve(outputDirPath).resolve("serviceWorker.js").readText()

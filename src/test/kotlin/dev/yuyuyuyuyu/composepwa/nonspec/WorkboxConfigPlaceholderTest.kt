@@ -25,7 +25,7 @@ class WorkboxConfigPlaceholderTest {
             charSequence = changedConfig,
             other = "globDirectory: \"build/dist/wasmJs/productionExecutable/\"",
         )
-        webApp.write(relativePath = "workbox-config.cjs", content = changedConfig)
+        webApp.write(relativePath = "compose-pwa/workbox-config.cjs", content = changedConfig)
 
         // Act
         val result = webApp.runTasksExpectingFailure("wasmJsBrowserDistribution")
@@ -33,7 +33,7 @@ class WorkboxConfigPlaceholderTest {
         // Assert
         assertContains(
             charSequence = result.output,
-            other = "In workbox-config.cjs, set globDirectory back to \"set-by-composepwa\".",
+            other = "In compose-pwa/workbox-config.cjs, set globDirectory back to \"set-by-composepwa\".",
         )
     }
 
@@ -48,7 +48,7 @@ class WorkboxConfigPlaceholderTest {
                 "swSrc: \"serviceWorker.js\"",
             )
         assertContains(charSequence = changedConfig, other = "swSrc: \"serviceWorker.js\"")
-        webApp.write(relativePath = "workbox-inject-manifest-config.cjs", content = changedConfig)
+        webApp.write(relativePath = "compose-pwa/workbox-inject-manifest-config.cjs", content = changedConfig)
 
         // Act
         val result = webApp.runTasksExpectingFailure("wasmJsBrowserDistribution")
@@ -56,7 +56,7 @@ class WorkboxConfigPlaceholderTest {
         // Assert
         assertContains(
             charSequence = result.output,
-            other = "In workbox-inject-manifest-config.cjs, set swSrc back to \"set-by-composepwa\".",
+            other = "In compose-pwa/workbox-inject-manifest-config.cjs, set swSrc back to \"set-by-composepwa\".",
         )
     }
 }

@@ -45,7 +45,7 @@ class PwaAssetsTest {
         )
         assertEquals(
             expected = readBundledFile(fileName = "workbox-config.cjs"),
-            actual = projectDir.resolve("workbox-config.cjs").readText(),
+            actual = projectDir.resolve("compose-pwa/workbox-config.cjs").readText(),
         )
         assertEquals(
             expected = readBundledFile(fileName = "manifest.json"),

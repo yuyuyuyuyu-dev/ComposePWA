@@ -20,5 +20,5 @@ captures
 **/xcshareddata/WorkspaceSettings.xcsettings
 
 /test-projects/web-app/src/*/resources/
-/test-projects/web-app/workbox-config.cjs
+/test-projects/web-app/compose-pwa/
 /test-projects/web-app/kotlin-js-store/

@@ -26,7 +26,7 @@ class CompatibilityDistributionTest {
         // Assert
         val serviceWorker =
             projectDir.resolve("build/dist/composeWebCompatibility/productionExecutable").resolve("serviceWorker.js")
-        assertTrue(actual = projectDir.resolve("workbox-config.cjs").isFile)
+        assertTrue(actual = projectDir.resolve("compose-pwa/workbox-config.cjs").isFile)
         assertTrue(actual = serviceWorker.isFile)
         listOf("originWasmWeb-app.js", "originJsWeb-app.js").forEach { app ->
             assertContains(charSequence = serviceWorker.readText(), other = "\"$app\"")
