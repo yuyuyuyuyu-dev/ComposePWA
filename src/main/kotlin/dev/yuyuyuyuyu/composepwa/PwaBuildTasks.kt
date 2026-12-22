@@ -34,8 +34,8 @@ private fun registerInitWorkboxConfigTask(
         task.group = COMPOSE_PWA_TASK_GROUP
         task.description = "Prepares the Workbox config for the output of ${pwaBuild.distributionTaskName}."
         task.projectDirectory.set(project.layout.projectDirectory)
-        task.workboxConfigFileName.set(workboxMode.map { it.workboxConfigFileName })
-        task.serviceWorkerSourceFileName.set(workboxMode.map { it.serviceWorkerSourceFileName })
+        task.workboxConfigPath.set(workboxMode.map { it.workboxConfigPath })
+        task.serviceWorkerSourcePath.set(workboxMode.map { it.serviceWorkerSourcePath })
         task.distributionDirectory.set(distributionDirectory(project = project, pwaBuild = pwaBuild))
         task.generatedWorkboxConfigFile.set(generatedWorkboxConfigFile(project = project, pwaBuild = pwaBuild))
     }

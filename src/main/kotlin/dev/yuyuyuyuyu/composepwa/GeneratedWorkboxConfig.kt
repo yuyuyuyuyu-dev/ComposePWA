@@ -6,6 +6,7 @@ import java.io.File
 internal const val WORKBOX_CONFIG_PLACEHOLDER = "set-by-composepwa"
 
 internal fun generatedWorkboxConfig(
+    workboxConfigPath: String,
     workboxConfigFile: File,
     distributionDir: File,
     serviceWorkerSourceFile: File?,
@@ -17,7 +18,7 @@ internal fun generatedWorkboxConfig(
             serviceWorkerSourceFile?.let { put("swSrc", it.absolutePath) }
         }
     val placeholder = JsonOutput.toJson(WORKBOX_CONFIG_PLACEHOLDER)
-    val messageStart = JsonOutput.toJson("In ${workboxConfigFile.name}, set ")
+    val messageStart = JsonOutput.toJson("In $workboxConfigPath, set ")
     val messageEnd =
         JsonOutput.toJson(" back to \"$WORKBOX_CONFIG_PLACEHOLDER\". ComposePWA sets it for each build.")
     return """

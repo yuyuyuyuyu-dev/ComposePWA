@@ -1,20 +1,22 @@
 package dev.yuyuyuyuyu.composepwa
 
+private const val WORKBOX_INPUTS_DIR_PATH = "compose-pwa"
+
 enum class WorkboxMode(
     internal val command: String,
-    internal val workboxConfigFileName: String,
-    internal val serviceWorkerSourceFileName: String?,
+    internal val workboxConfigPath: String,
+    internal val serviceWorkerSourcePath: String?,
 ) {
     GenerateSW(
         command = "generateSW",
-        workboxConfigFileName = "workbox-config.cjs",
-        serviceWorkerSourceFileName = null,
+        workboxConfigPath = "$WORKBOX_INPUTS_DIR_PATH/workbox-config.cjs",
+        serviceWorkerSourcePath = null,
     ),
 
     @ExperimentalInjectManifest
     InjectManifest(
         command = "injectManifest",
-        workboxConfigFileName = "workbox-inject-manifest-config.cjs",
-        serviceWorkerSourceFileName = "serviceWorker.js",
+        workboxConfigPath = "$WORKBOX_INPUTS_DIR_PATH/workbox-inject-manifest-config.cjs",
+        serviceWorkerSourcePath = "$WORKBOX_INPUTS_DIR_PATH/serviceWorker.js",
     ),
 }

@@ -53,7 +53,7 @@ class FormattersAndLintersSpec {
                     "src/webMain/resources/index.html",
                     "src/webMain/resources/manifest.json",
                     "src/webMain/resources/registerServiceWorker.js",
-                    "workbox-config.cjs",
+                    "compose-pwa/workbox-config.cjs",
                 ),
         ).getOrThrow()
         val formattedProjectFiles = projectFiles()
@@ -82,7 +82,7 @@ class FormattersAndLintersSpec {
                         "0",
                         "src/webMain/resources/manifest.json",
                         "src/webMain/resources/registerServiceWorker.js",
-                        "workbox-config.cjs",
+                        "compose-pwa/workbox-config.cjs",
                     ),
             )
         assertTrue(actual = eslintResult.isSuccess, message = eslintResult.exceptionOrNull()?.message)
