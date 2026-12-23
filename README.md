@@ -94,8 +94,7 @@ On the first build, the plugin creates these files when your project is missing 
 
 To customize your PWA, edit `compose-pwa/workbox-config.cjs`, `manifest.json`, `register-service-worker.js`, or `icons/*`.
 
-The plugin outputs the service worker as `service-worker.js`, next to `index.html` in the build output.
-To register it with your own script, change the `<script>` tag in `index.html` that loads `register-service-worker.js`.
+The service worker that `register-service-worker.js` registers is `service-worker.js`, which the plugin outputs next to `index.html` in the build output.
 
 To start over, delete `compose-pwa`, `manifest.json`, `register-service-worker.js`, and `icons`, remove the tags that load them from `index.html`, and build again.
 
