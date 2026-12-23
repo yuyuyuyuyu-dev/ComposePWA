@@ -65,6 +65,47 @@ class CustomizationSpec {
     }
 
     @Test
+    fun `should let users edit the tags in index html`() {
+        // Arrange
+        val webApp = WebApp.create(projectDir = projectDir)
+        webApp.writeIndexHtml(sourceSetName = "webMain")
+        webApp.runTasks("wasmJsBrowserDistribution")
+        webApp.write(relativePath = "src/webMain/resources/own-manifest.json", content = """{ "name": "Own PWA" }""")
+        webApp.write(
+            relativePath = "src/webMain/resources/own-registration.js",
+            content = """navigator.serviceWorker.register("service-worker.js", { updateViaCache: "none" });""",
+        )
+        webApp.replaceText(
+            relativePath = "src/webMain/resources/index.html",
+            oldText = """<link rel="manifest" href="manifest.json">""",
+            newText = """<link rel="manifest" href="own-manifest.json">""",
+        )
+        webApp.replaceText(
+            relativePath = "src/webMain/resources/index.html",
+            oldText = """<script type="application/javascript" src="registerServiceWorker.js"></script>""",
+            newText = """<script defer src="own-registration.js"></script>""",
+        )
+        val editedIndexHtml = webApp.resourcesDir(sourceSetName = "webMain").resolve("index.html").readText()
+
+        // Act
+        webApp.runTasks("wasmJsBrowserDistribution")
+
+        // Assert
+        DistributionServer(rootDir = projectDir.resolve("build/dist/wasmJs/productionExecutable")).use { server ->
+            Chromium.open().use { chromium ->
+                chromium.visit(url = server.url)
+                chromium.waitForServiceWorkerToControlPage()
+                assertEquals(
+                    expected = editedIndexHtml,
+                    actual = chromium.download(relativeUrl = "index.html").decodeToString(),
+                )
+                assertEquals(expected = "Own PWA", actual = chromium.manifestName())
+                assertEquals(expected = "none", actual = chromium.serviceWorkerUpdateViaCache())
+            }
+        }
+    }
+
+    @Test
     fun `should build the service worker as customized in its template in injectManifest mode`() {
         // Arrange
         val webApp = WebApp.create(projectDir = projectDir, usesInjectManifest = true)
