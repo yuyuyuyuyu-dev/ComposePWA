@@ -1,6 +1,7 @@
 package dev.yuyuyuyuyu.composepwa.nonspec
 
 import dev.yuyuyuyuyu.composepwa.nonspec.support.NonSpecChromium
+import dev.yuyuyuyuyu.composepwa.nonspec.support.NonSpecWebApp
 import dev.yuyuyuyuyu.composepwa.spec.support.DistributionServer
 import dev.yuyuyuyuyu.composepwa.spec.support.WebApp
 import org.junit.jupiter.api.io.TempDir
@@ -8,6 +9,7 @@ import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.ValueSource
 import java.io.File
 import kotlin.test.Test
+import kotlin.test.assertContains
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
@@ -18,14 +20,16 @@ class OldServiceWorkerTest {
 
     private val dist: File get() = projectDir.resolve("build/dist/wasmJs/productionExecutable")
 
-    @ParameterizedTest(name = "should update an app built with v0.7.0 (keeps the old registration script: {0})")
+    @ParameterizedTest(name = "should update an app built with v0.7.0 (edited the registration script: {0})")
     @ValueSource(booleans = [true, false])
-    fun `should update an app built with an old version`(keepsOldRegistrationScript: Boolean) {
+    fun `should update an app built with an old version`(editedRegistrationScript: Boolean) {
         // Arrange
         val currentPlugin = """composepwa") version "${System.getProperty("composePwa.version")}""""
         val oldPlugin = """composepwa") version "0.7.0""""
-        val registrationScriptPath = "src/webMain/resources/registerServiceWorker.js"
-        val webApp = WebApp.create(projectDir = projectDir)
+        val resources = projectDir.resolve("src/webMain/resources")
+        val oldRegistrationScript = resources.resolve("registerServiceWorker.js")
+        val oldScriptTag = """<script type="application/javascript" src="registerServiceWorker.js"></script>"""
+        val webApp = NonSpecWebApp.create(projectDir = projectDir)
         webApp.writeIndexHtml(sourceSetName = "webMain")
         webApp.replaceText(relativePath = "build.gradle.kts", oldText = currentPlugin, newText = oldPlugin)
         webApp.runTasks("wasmJsBrowserDistribution")
@@ -41,8 +45,30 @@ class OldServiceWorkerTest {
                     newText = "<title>Updated web app</title>",
                 )
                 projectDir.resolve("workbox-config-for-wasm.js").delete()
-                if (!keepsOldRegistrationScript) projectDir.resolve(registrationScriptPath).delete()
                 webApp.runTasks("clean")
+                val migrationError = webApp.runTasksExpectingFailure("wasmJsBrowserDistribution").output
+                assertContains(
+                    charSequence = migrationError,
+                    other = "registerServiceWorker.js (identical to the old bundled default; safe to delete)",
+                )
+                if (editedRegistrationScript) {
+                    oldRegistrationScript.appendText("""console.log("edited");""")
+                    assertTrue(
+                        actual = oldRegistrationScript.renameTo(resources.resolve("register-service-worker.js")),
+                    )
+                    webApp.replaceText(
+                        relativePath = "src/webMain/resources/index.html",
+                        oldText = "registerServiceWorker.js",
+                        newText = "register-service-worker.js",
+                    )
+                } else {
+                    assertTrue(actual = oldRegistrationScript.delete())
+                    webApp.replaceText(
+                        relativePath = "src/webMain/resources/index.html",
+                        oldText = oldScriptTag,
+                        newText = "",
+                    )
+                }
                 webApp.runTasks("wasmJsBrowserDistribution")
 
                 // Act

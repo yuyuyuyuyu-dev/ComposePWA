@@ -8,7 +8,7 @@ export default [
 		...js.configs.recommended,
 	},
 	{
-		files: ["**/registerServiceWorker.js"],
+		files: ["**/register-service-worker.js"],
 		languageOptions: {
 			sourceType: "script",
 			globals: { ...globals.browser },

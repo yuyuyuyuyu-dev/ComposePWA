@@ -14,7 +14,7 @@ class IndexHtmlTagsTest {
     @field:TempDir
     lateinit var projectDir: File
 
-    private val scriptTag = """<script type="application/javascript" src="registerServiceWorker.js"></script>"""
+    private val scriptTag = """<script type="application/javascript" src="register-service-worker.js"></script>"""
     private val manifestTag = """<link rel="manifest" href="manifest.json">"""
 
     @Test

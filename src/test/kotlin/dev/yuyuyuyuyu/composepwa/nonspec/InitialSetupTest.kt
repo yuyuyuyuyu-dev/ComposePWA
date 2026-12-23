@@ -17,7 +17,7 @@ class InitialSetupTest {
     @field:TempDir
     lateinit var projectDir: File
 
-    private val scriptTag = """<script type="application/javascript" src="registerServiceWorker.js"></script>"""
+    private val scriptTag = """<script type="application/javascript" src="register-service-worker.js"></script>"""
     private val manifestTag = """<link rel="manifest" href="manifest.json">"""
 
     @Test
@@ -28,7 +28,7 @@ class InitialSetupTest {
         webApp.runTasks("wasmJsBrowserDistribution")
         val resources = webApp.resourcesDir(sourceSetName = "webMain")
         webApp.writeIndexHtml(sourceSetName = "webMain")
-        assertTrue(actual = resources.resolve("registerServiceWorker.js").delete())
+        assertTrue(actual = resources.resolve("register-service-worker.js").delete())
         assertTrue(actual = resources.resolve("manifest.json").delete())
         assertTrue(actual = resources.resolve("icons").deleteRecursively())
 
@@ -48,7 +48,7 @@ class InitialSetupTest {
         webApp.runTasks("wasmJsBrowserDistribution")
         val resources = webApp.resourcesDir(sourceSetName = "webMain")
         val renamedFileNames =
-            mapOf("registerServiceWorker.js" to "register.js", "manifest.json" to "app.webmanifest")
+            mapOf("register-service-worker.js" to "register.js", "manifest.json" to "app.webmanifest")
         renamedFileNames.forEach { (defaultFileName, newFileName) ->
             assertTrue(actual = resources.resolve(defaultFileName).renameTo(resources.resolve(newFileName)))
             webApp.replaceText(
@@ -76,7 +76,7 @@ class InitialSetupTest {
         webApp.writeIndexHtml(sourceSetName = "webMain")
         webApp.runTasks("wasmJsBrowserDistribution")
         val resources = webApp.resourcesDir(sourceSetName = "webMain")
-        assertTrue(actual = resources.resolve("registerServiceWorker.js").delete())
+        assertTrue(actual = resources.resolve("register-service-worker.js").delete())
         assertTrue(actual = resources.resolve("manifest.json").delete())
         assertTrue(actual = resources.resolve("icons").deleteRecursively())
 
@@ -103,7 +103,7 @@ class InitialSetupTest {
             val indexHtml = resources.resolve("index.html").readText()
             assertContains(charSequence = indexHtml, other = scriptTag)
             assertContains(charSequence = indexHtml, other = manifestTag)
-            listOf("registerServiceWorker.js", "manifest.json", "icons/icon-192x192.png").forEach { relativePath ->
+            listOf("register-service-worker.js", "manifest.json", "icons/icon-192x192.png").forEach { relativePath ->
                 assertTrue(
                     actual = resources.resolve(relativePath).isFile,
                     message = "$relativePath in $sourceSetName",

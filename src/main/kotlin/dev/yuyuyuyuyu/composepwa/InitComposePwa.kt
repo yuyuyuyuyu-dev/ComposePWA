@@ -58,6 +58,10 @@ abstract class InitComposePwa : DefaultTask() {
                         candidateDirPaths = declaredTarget.candidateResourcesDirPaths,
                     ) != null
                 }
+            failIfOldRegistrationScriptIsUsed(
+                projectDir = projectDir,
+                resourcesDirPaths = targetsWithIndexHtml.flatMap { it.candidateResourcesDirPaths }.distinct(),
+            )
             targetsWithIndexHtml.forEach { failIfPwaAssetsConflict(target = it) }
             targetsWithIndexHtml.forEach { setUpWebPage(target = it) }
         }
@@ -97,8 +101,8 @@ abstract class InitComposePwa : DefaultTask() {
     }
 
     private fun deployRegistrationScriptIfMissing(target: WebTarget) {
-        deployDir(fileName = "registerServiceWorker.js", target = target)?.let { destDir ->
-            copyBundledFileIfMissing(fileName = "registerServiceWorker.js", destDir = destDir)
+        deployDir(fileName = "register-service-worker.js", target = target)?.let { destDir ->
+            copyBundledFileIfMissing(fileName = "register-service-worker.js", destDir = destDir)
         }
     }
 

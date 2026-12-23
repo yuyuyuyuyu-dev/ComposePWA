@@ -89,12 +89,12 @@ Your PWA will be generated in `webApp/build/dist/wasmJs/productionExecutable`, `
 
 On the first build, the plugin creates these files when your project is missing them:
 
-- `manifest.json`, `registerServiceWorker.js`, and `icons/*`, next to your `index.html` by default
+- `manifest.json`, `register-service-worker.js`, and `icons/*`, next to your `index.html` by default
 - `compose-pwa/workbox-config.cjs`, in the project directory
 
-To customize your PWA, edit `compose-pwa/workbox-config.cjs`, `manifest.json`, `registerServiceWorker.js`, or `icons/*`.
+To customize your PWA, edit `compose-pwa/workbox-config.cjs`, `manifest.json`, `register-service-worker.js`, or `icons/*`.
 
-To start over, delete `compose-pwa`, `manifest.json`, `registerServiceWorker.js`, and `icons`, remove the tags that load them from `index.html`, and build again.
+To start over, delete `compose-pwa`, `manifest.json`, `register-service-worker.js`, and `icons`, remove the tags that load them from `index.html`, and build again.
 
 To build the service worker with Workbox's `injectManifest` mode instead of `generateSW`, add this to `build.gradle.kts`:
 

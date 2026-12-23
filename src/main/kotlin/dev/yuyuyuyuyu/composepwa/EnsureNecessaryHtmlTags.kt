@@ -18,8 +18,8 @@ internal fun ensureNecessaryHtmlTags(html: String): String {
 private fun missingNecessaryHeadTags(html: String): List<String> {
     val head = Jsoup.parse(html).head()
     return buildList {
-        if (head.selectFirst("script[src=registerServiceWorker.js][type=application/javascript]") == null) {
-            add("""<script type="application/javascript" src="registerServiceWorker.js"></script>""")
+        if (head.selectFirst("script[src=register-service-worker.js][type=application/javascript]") == null) {
+            add("""<script type="application/javascript" src="register-service-worker.js"></script>""")
         }
         if (head.selectFirst("link[rel=manifest][href=manifest.json]") == null) {
             add("""<link rel="manifest" href="manifest.json">""")

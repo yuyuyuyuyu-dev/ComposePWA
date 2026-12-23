@@ -52,8 +52,8 @@ class PwaAssetsTest {
             actual = resources.resolve("manifest.json").readText(),
         )
         assertEquals(
-            expected = readBundledFile(fileName = "registerServiceWorker.js"),
-            actual = resources.resolve("registerServiceWorker.js").readText(),
+            expected = readBundledFile(fileName = "register-service-worker.js"),
+            actual = resources.resolve("register-service-worker.js").readText(),
         )
         listOf("72x72", "96x96", "128x128", "144x144", "152x152", "192x192", "384x384", "512x512").forEach { size ->
             assertContentEquals(
@@ -65,7 +65,7 @@ class PwaAssetsTest {
         val indexHtml = resources.resolve("index.html").readText()
         assertContains(
             charSequence = indexHtml,
-            other = """<script type="application/javascript" src="registerServiceWorker.js"></script>""",
+            other = """<script type="application/javascript" src="register-service-worker.js"></script>""",
         )
         assertContains(charSequence = indexHtml, other = """<link rel="manifest" href="manifest.json">""")
     }

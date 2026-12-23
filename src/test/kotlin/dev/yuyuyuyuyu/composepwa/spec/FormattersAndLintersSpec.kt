@@ -52,7 +52,7 @@ class FormattersAndLintersSpec {
                     "/dev/null",
                     "src/webMain/resources/index.html",
                     "src/webMain/resources/manifest.json",
-                    "src/webMain/resources/registerServiceWorker.js",
+                    "src/webMain/resources/register-service-worker.js",
                     "compose-pwa/workbox-config.cjs",
                 ),
         ).getOrThrow()
@@ -81,7 +81,7 @@ class FormattersAndLintersSpec {
                         "--max-warnings",
                         "0",
                         "src/webMain/resources/manifest.json",
-                        "src/webMain/resources/registerServiceWorker.js",
+                        "src/webMain/resources/register-service-worker.js",
                         "compose-pwa/workbox-config.cjs",
                     ),
             )

@@ -30,8 +30,8 @@ class SpreadAssetsTest {
         val wasmJsMainResources = webApp.resourcesDir(sourceSetName = "wasmJsMain")
         val dist = projectDir.resolve("build/dist/wasmJs/productionExecutable")
         assertEquals(
-            expected = readBundledFile(fileName = "registerServiceWorker.js"),
-            actual = wasmJsMainResources.resolve("registerServiceWorker.js").readText(),
+            expected = readBundledFile(fileName = "register-service-worker.js"),
+            actual = wasmJsMainResources.resolve("register-service-worker.js").readText(),
         )
         assertEquals(
             expected = ownManifest,
@@ -46,8 +46,8 @@ class SpreadAssetsTest {
         assertEquals(expected = ownManifest, actual = dist.resolve("manifest.json").readText())
         assertEquals(expected = ownIcon, actual = dist.resolve("icons/own-icon.png").readText())
         assertEquals(
-            expected = readBundledFile(fileName = "registerServiceWorker.js"),
-            actual = dist.resolve("registerServiceWorker.js").readText(),
+            expected = readBundledFile(fileName = "register-service-worker.js"),
+            actual = dist.resolve("register-service-worker.js").readText(),
         )
         assertTrue(actual = dist.resolve("service-worker.js").isFile)
     }

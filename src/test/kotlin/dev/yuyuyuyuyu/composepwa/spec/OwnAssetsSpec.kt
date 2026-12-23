@@ -21,7 +21,7 @@ class OwnAssetsSpec {
         webApp.writeIndexHtml(sourceSetName = "webMain")
         webApp.write(relativePath = "src/webMain/resources/manifest.json", content = ownManifest)
         webApp.write(
-            relativePath = "src/webMain/resources/registerServiceWorker.js",
+            relativePath = "src/webMain/resources/register-service-worker.js",
             content = ownServiceWorkerRegistration,
         )
         webApp.write(relativePath = "src/webMain/resources/icons/own-icon.png", content = ownIcon)
@@ -34,7 +34,7 @@ class OwnAssetsSpec {
         assertEquals(expected = ownManifest, actual = resources.resolve("manifest.json").readText())
         assertEquals(
             expected = ownServiceWorkerRegistration,
-            actual = resources.resolve("registerServiceWorker.js").readText(),
+            actual = resources.resolve("register-service-worker.js").readText(),
         )
         assertEquals(expected = ownIcon, actual = resources.resolve("icons/own-icon.png").readText())
         assertFalse(actual = resources.resolve("icons/icon-192x192.png").exists())

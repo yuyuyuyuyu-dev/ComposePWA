@@ -44,9 +44,9 @@ class PerTargetIndexHtmlTest {
                 message = "manifest.json in $sourceSetName",
             )
             assertEquals(
-                expected = readBundledFile(fileName = "registerServiceWorker.js"),
-                actual = resources.resolve("registerServiceWorker.js").readText(),
-                message = "registerServiceWorker.js in $sourceSetName",
+                expected = readBundledFile(fileName = "register-service-worker.js"),
+                actual = resources.resolve("register-service-worker.js").readText(),
+                message = "register-service-worker.js in $sourceSetName",
             )
             assertContentEquals(
                 expected = readBundledIcon(relativePath = "icons/icon-192x192.png"),
@@ -56,7 +56,7 @@ class PerTargetIndexHtmlTest {
             val indexHtml = resources.resolve("index.html").readText()
             assertContains(
                 charSequence = indexHtml,
-                other = """<script type="application/javascript" src="registerServiceWorker.js"></script>""",
+                other = """<script type="application/javascript" src="register-service-worker.js"></script>""",
             )
             assertContains(charSequence = indexHtml, other = """<link rel="manifest" href="manifest.json">""")
         }

@@ -44,8 +44,8 @@ class IndexHtmlLocationSpec {
             actual = resources.resolve("manifest.json").readText(),
         )
         assertEquals(
-            expected = readBundledFile(fileName = "registerServiceWorker.js"),
-            actual = resources.resolve("registerServiceWorker.js").readText(),
+            expected = readBundledFile(fileName = "register-service-worker.js"),
+            actual = resources.resolve("register-service-worker.js").readText(),
         )
         assertContentEquals(
             expected = readBundledIcon(relativePath = "icons/icon-192x192.png"),
@@ -54,7 +54,7 @@ class IndexHtmlLocationSpec {
         val indexHtml = resources.resolve("index.html").readText()
         assertContains(
             charSequence = indexHtml,
-            other = """<script type="application/javascript" src="registerServiceWorker.js"></script>""",
+            other = """<script type="application/javascript" src="register-service-worker.js"></script>""",
         )
         assertContains(charSequence = indexHtml, other = """<link rel="manifest" href="manifest.json">""")
         listOf("webMain", "wasmJsMain", "jsMain", "commonMain").minus(sourceSetName).forEach { otherSourceSetName ->
