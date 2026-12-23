@@ -18,7 +18,7 @@ class CrossTargetCreationTest {
         val webApp = WebApp.create(projectDir = projectDir)
         webApp.writeIndexHtml(sourceSetName = "webMain")
         webApp.write(
-            relativePath = "src/wasmJsMain/resources/registerServiceWorker.js",
+            relativePath = "src/wasmJsMain/resources/register-service-worker.js",
             content = "// wasm-specific service worker registration\n",
         )
         webApp.write(
@@ -33,17 +33,17 @@ class CrossTargetCreationTest {
         // Assert
         val jsMainResources = webApp.resourcesDir(sourceSetName = "jsMain")
         val webMainResources = webApp.resourcesDir(sourceSetName = "webMain")
-        assertTrue(actual = jsMainResources.resolve("registerServiceWorker.js").isFile)
+        assertTrue(actual = jsMainResources.resolve("register-service-worker.js").isFile)
         assertTrue(actual = jsMainResources.resolve("manifest.json").isFile)
         assertTrue(actual = jsMainResources.resolve("icons/icon-192x192.png").isFile)
-        assertFalse(actual = webMainResources.resolve("registerServiceWorker.js").exists())
+        assertFalse(actual = webMainResources.resolve("register-service-worker.js").exists())
         assertFalse(actual = webMainResources.resolve("manifest.json").exists())
         assertFalse(actual = webMainResources.resolve("icons").exists())
         assertContains(
             charSequence =
                 webApp
                     .resourcesDir(sourceSetName = "wasmJsMain")
-                    .resolve("registerServiceWorker.js")
+                    .resolve("register-service-worker.js")
                     .readText(),
             other = "wasm-specific",
         )

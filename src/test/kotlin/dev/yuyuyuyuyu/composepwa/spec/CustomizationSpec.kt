@@ -29,7 +29,7 @@ class CustomizationSpec {
             newText = """"name": "Customized PWA"""",
         )
         webApp.replaceText(
-            relativePath = "src/webMain/resources/registerServiceWorker.js",
+            relativePath = "src/webMain/resources/register-service-worker.js",
             oldText = """.register("service-worker.js")""",
             newText = """.register("service-worker.js", { updateViaCache: "none" })""",
         )
@@ -84,7 +84,7 @@ class CustomizationSpec {
         )
         webApp.replaceText(
             relativePath = "src/webMain/resources/index.html",
-            oldText = """<script type="application/javascript" src="registerServiceWorker.js"></script>""",
+            oldText = """<script type="application/javascript" src="register-service-worker.js"></script>""",
             newText = """<script defer src="own-registration.js"></script>""",
         )
         val editedIndexHtml = webApp.resourcesDir(sourceSetName = "webMain").resolve("index.html").readText()
@@ -117,7 +117,7 @@ class CustomizationSpec {
         val defaultIndexHtml = resources.resolve("index.html").readText()
         webApp.write(relativePath = "src/webMain/resources/manifest.json", content = """{ "name": "Customized PWA" }""")
         webApp.write(
-            relativePath = "src/webMain/resources/registerServiceWorker.js",
+            relativePath = "src/webMain/resources/register-service-worker.js",
             content = """navigator.serviceWorker.register("service-worker.js", { updateViaCache: "none" });""",
         )
         webApp.write(relativePath = "src/webMain/resources/icons/icon-192x192.png", content = "customized icon\n")
@@ -134,7 +134,7 @@ class CustomizationSpec {
         listOf(
             projectDir.resolve("compose-pwa"),
             resources.resolve("manifest.json"),
-            resources.resolve("registerServiceWorker.js"),
+            resources.resolve("register-service-worker.js"),
             resources.resolve("icons"),
         ).forEach { customizedFile -> assertTrue(actual = customizedFile.deleteRecursively()) }
         webApp.writeIndexHtml(sourceSetName = "webMain")

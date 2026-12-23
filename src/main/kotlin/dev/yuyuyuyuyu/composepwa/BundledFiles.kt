@@ -10,7 +10,7 @@ import java.util.zip.ZipInputStream
 
 internal fun bundledPwaAssets(): Map<String, ByteArray> {
     val assets = linkedMapOf<String, ByteArray>()
-    listOf("registerServiceWorker.js", "manifest.json").forEach { fileName ->
+    listOf("register-service-worker.js", "manifest.json").forEach { fileName ->
         assets[fileName] = bundledResource(fileName).openStream().use { it.readBytes() }
     }
     forEachBundledZipEntry("icons.zip") { entry, zis ->

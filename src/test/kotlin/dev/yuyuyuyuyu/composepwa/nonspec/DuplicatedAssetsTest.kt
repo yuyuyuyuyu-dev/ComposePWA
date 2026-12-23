@@ -19,12 +19,12 @@ class DuplicatedAssetsTest {
         val webApp = NonSpecWebApp.create(projectDir = projectDir)
         webApp.writeIndexHtml(sourceSetName = "commonMain")
         webApp.write(
-            relativePath = "src/commonMain/resources/registerServiceWorker.js",
+            relativePath = "src/commonMain/resources/register-service-worker.js",
             content = "// own service worker registration\n",
         )
         webApp.write(
-            relativePath = "src/webMain/resources/registerServiceWorker.js",
-            content = readBundledFile(fileName = "registerServiceWorker.js"),
+            relativePath = "src/webMain/resources/register-service-worker.js",
+            content = readBundledFile(fileName = "register-service-worker.js"),
         )
 
         // Act
@@ -36,14 +36,14 @@ class DuplicatedAssetsTest {
             charSequence = result.output,
             other = "ComposePWA found the same PWA asset in more than one resources directory",
         )
-        assertContains(charSequence = result.output, other = "registerServiceWorker.js is in:")
+        assertContains(charSequence = result.output, other = "register-service-worker.js is in:")
         assertContains(
             charSequence = result.output,
             other =
-                "- src/webMain/resources/registerServiceWorker.js (identical to the bundled default; safe to delete)",
+                "- src/webMain/resources/register-service-worker.js (identical to the bundled default; safe to delete)",
         )
         assertTrue(
-            actual = outputLines.any { it.endsWith("- src/commonMain/resources/registerServiceWorker.js") },
+            actual = outputLines.any { it.endsWith("- src/commonMain/resources/register-service-worker.js") },
             message = "the customized copy is missing or mislabeled",
         )
         assertFalse(
@@ -58,11 +58,11 @@ class DuplicatedAssetsTest {
         val webApp = NonSpecWebApp.create(projectDir = projectDir)
         webApp.writeIndexHtml(sourceSetName = "webMain")
         webApp.write(
-            relativePath = "src/webMain/resources/registerServiceWorker.js",
+            relativePath = "src/webMain/resources/register-service-worker.js",
             content = "// own service worker registration\n",
         )
         webApp.write(
-            relativePath = "src/commonMain/resources/registerServiceWorker.js",
+            relativePath = "src/commonMain/resources/register-service-worker.js",
             content = "// own service worker registration\n",
         )
         webApp.write(relativePath = "src/webMain/resources/manifest.json", content = """{ "name": "own manifest" }""")
@@ -75,7 +75,7 @@ class DuplicatedAssetsTest {
         val result = webApp.runTasksExpectingFailure("wasmJsBrowserDistribution")
 
         // Assert
-        assertContains(charSequence = result.output, other = "registerServiceWorker.js is in:")
+        assertContains(charSequence = result.output, other = "register-service-worker.js is in:")
         assertContains(charSequence = result.output, other = "manifest.json is in:")
     }
 }
