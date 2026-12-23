@@ -37,6 +37,16 @@ open class Chromium protected constructor() : AutoCloseable {
         page.waitForFunction("() => navigator.serviceWorker.controller !== null")
     }
 
+    fun serviceWorkerUpdateViaCache(): String =
+        page.evaluate(
+            """
+            async () => {
+              const registration = await navigator.serviceWorker.ready;
+              return registration.updateViaCache;
+            }
+            """.trimIndent(),
+        ) as String
+
     fun manifestName(): String =
         page.evaluate(
             """
