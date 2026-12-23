@@ -26,6 +26,11 @@ class CustomizationSpec {
             oldText = """"name": "Compose Multiplatform PWA"""",
             newText = """"name": "Customized PWA"""",
         )
+        webApp.replaceText(
+            relativePath = "src/webMain/resources/registerServiceWorker.js",
+            oldText = """.register("service-worker.js")""",
+            newText = """.register("service-worker.js", { updateViaCache: "none" })""",
+        )
         webApp.write(relativePath = "src/webMain/resources/icons/icon-192x192.png", content = customizedIcon)
         webApp.replaceText(
             relativePath = "compose-pwa/workbox-config.cjs",
@@ -46,6 +51,7 @@ class CustomizationSpec {
                 chromium.visit(url = server.url)
                 chromium.waitForServiceWorkerToControlPage()
                 assertEquals(expected = "Customized PWA", actual = chromium.manifestName())
+                assertEquals(expected = "none", actual = chromium.serviceWorkerUpdateViaCache())
                 assertContentEquals(
                     expected = customizedIcon.toByteArray(),
                     actual = chromium.download(relativeUrl = "icons/icon-192x192.png"),

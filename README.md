@@ -92,7 +92,7 @@ The plugin creates these files when your project is missing them:
 - `manifest.json`, `registerServiceWorker.js`, and `icons/*`, next to your `index.html` by default
 - `compose-pwa/workbox-config.cjs`, in the project directory
 
-To customize your PWA, edit `compose-pwa/workbox-config.cjs`, `manifest.json`, or `icons/*`.
+To customize your PWA, edit `compose-pwa/workbox-config.cjs`, `manifest.json`, `registerServiceWorker.js`, or `icons/*`.
 
 To build the service worker with Workbox's `injectManifest` mode instead of `generateSW`, add this to `build.gradle.kts`:
 
