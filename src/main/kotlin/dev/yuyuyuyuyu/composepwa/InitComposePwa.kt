@@ -7,15 +7,10 @@ import org.gradle.api.provider.ListProperty
 import org.gradle.api.provider.Property
 import org.gradle.api.tasks.Input
 import org.gradle.api.tasks.Internal
+import org.gradle.api.tasks.Optional
 import org.gradle.api.tasks.TaskAction
 import org.gradle.work.DisableCachingByDefault
 import java.io.File
-import java.io.FileOutputStream
-import java.net.URL
-import java.nio.file.Files
-import java.nio.file.StandardCopyOption
-import java.util.zip.ZipEntry
-import java.util.zip.ZipInputStream
 
 @DisableCachingByDefault(because = "Not worth caching")
 abstract class InitComposePwa : DefaultTask() {
@@ -23,140 +18,133 @@ abstract class InitComposePwa : DefaultTask() {
     abstract val projectDirectory: DirectoryProperty
 
     @get:Input
-    abstract val candidateResourcesDirPaths: ListProperty<String>
+    abstract val webTargetName: Property<String>
 
     @get:Input
-    abstract val ownResourcesDirPath: Property<String>
+    abstract val declaredWebTargetNames: ListProperty<String>
 
     @get:Input
-    abstract val siblingResourcesDirPath: Property<String>
+    abstract val workboxConfigPath: Property<String>
+
+    @get:Input
+    @get:Optional
+    abstract val serviceWorkerSourcePath: Property<String>
+
+    @get:Input
+    @get:Optional
+    abstract val oldWorkboxConfigFileName: Property<String>
 
     @TaskAction
     fun deployPwaFiles() {
         val projectDir = projectDirectory.get().asFile
-        val candidateDirPaths = candidateResourcesDirPaths.get()
-        val indexHtmlDir = File(projectDir, resolveTargetResourcesDirPath(projectDir, candidateDirPaths))
-
-        val conflicts = findPwaAssetConflicts(projectDir, candidateDirPaths, bundledPwaAssets())
-        if (conflicts.isNotEmpty()) {
-            throw GradleException(pwaAssetConflictMessage(conflicts))
+        oldWorkboxConfigFileName.orNull?.let { oldFileName ->
+            failIfOldWorkboxConfigExists(
+                projectDir = projectDir,
+                oldFileName = oldFileName,
+                newConfigPath = workboxConfigPath.get(),
+            )
         }
 
-        val candidateDirs = candidateDirPaths.map { File(projectDir, it) }
+        val target = WebTarget.valueOf(webTargetName.get())
+        resolveTargetResourcesDirPath(projectDir = projectDir, candidateDirPaths = target.candidateResourcesDirPaths)
 
-        deployDir("registerServiceWorker.js", candidateDirs, indexHtmlDir)?.let { destDir ->
-            copyBundledFileIfMissing("registerServiceWorker.js", destDir)
-        }
-
-        deployDir("manifest.json", candidateDirs, indexHtmlDir)?.let { destDir ->
-            if (candidateDirs.none { it.resolve("icons").exists() }) {
-                unzipBundledArchiveIfMissing("icons.zip", targetDirName = "icons", destDir = destDir)
-            }
-            copyBundledFileIfMissing("manifest.json", destDir)
-        }
-
-        ensureNecessaryHtmlTagsIn(indexHtmlDir.resolve("index.html"))
-    }
-
-    private fun deployDir(
-        fileName: String,
-        candidateDirs: List<File>,
-        indexHtmlDir: File,
-    ): File? {
-        val projectDir = projectDirectory.get().asFile
-        return when {
-            candidateDirs.any { it.resolve(fileName).exists() } -> {
-                null
-            }
-
-            File(projectDir, siblingResourcesDirPath.get()).resolve(fileName).exists() -> {
-                File(projectDir, ownResourcesDirPath.get())
-            }
-
-            else -> {
-                indexHtmlDir
-            }
-        }
-    }
-
-    private fun bundledPwaAssets(): Map<String, ByteArray> {
-        val assets = linkedMapOf<String, ByteArray>()
-        listOf("registerServiceWorker.js", "manifest.json").forEach { fileName ->
-            assets[fileName] = bundledResource(fileName).openStream().use { it.readBytes() }
-        }
-        forEachBundledZipEntry("icons.zip") { entry, zis ->
-            if (!entry.isDirectory) {
-                assets[entry.name] = zis.readBytes()
-            }
-        }
-        return assets
-    }
-
-    private fun bundledResource(fileName: String): URL =
-        this::class.java.classLoader.getResource(fileName)
-            ?: throw GradleException("Error: $fileName is not found.")
-
-    private fun copyBundledFileIfMissing(
-        fileName: String,
-        destDir: File,
-    ) {
-        val destFile = File(destDir, fileName)
-        if (destFile.exists()) return
-        destFile.parentFile?.mkdirs()
-        bundledResource(fileName).openStream().use { inputStream ->
-            Files.copy(inputStream, destFile.toPath(), StandardCopyOption.REPLACE_EXISTING)
-        }
-    }
-
-    private fun unzipBundledArchiveIfMissing(
-        archiveFileName: String,
-        targetDirName: String,
-        destDir: File,
-    ) {
-        if (destDir.resolve(targetDirName).exists()) return
-        forEachBundledZipEntry(archiveFileName) { entry, zis ->
-            writeEntry(zis, entry, destDir)
-        }
-    }
-
-    private fun forEachBundledZipEntry(
-        archiveFileName: String,
-        action: (ZipEntry, ZipInputStream) -> Unit,
-    ) {
-        bundledResource(archiveFileName).openStream().use { inputStream ->
-            ZipInputStream(inputStream).use { zis ->
-                var entry = zis.nextEntry
-                while (entry != null) {
-                    action(entry, zis)
-                    zis.closeEntry()
-                    entry = zis.nextEntry
-                }
-            }
-        }
-    }
-
-    private fun writeEntry(
-        zis: ZipInputStream,
-        entry: ZipEntry,
-        destDir: File,
-    ) {
-        val outFile = File(destDir, entry.name)
-        if (entry.isDirectory) {
-            outFile.mkdirs()
+        if (projectDir.resolve(WORKBOX_INPUTS_DIR_PATH).exists()) {
+            failIfPwaAssetsConflict(target = target)
         } else {
-            outFile.parentFile?.mkdirs()
-            FileOutputStream(outFile).use { fos ->
-                zis.copyTo(fos)
-            }
+            val targetsWithIndexHtml =
+                declaredWebTargetNames.get().map(WebTarget::valueOf).filter { declaredTarget ->
+                    findTargetResourcesDirPath(
+                        projectDir = projectDir,
+                        candidateDirPaths = declaredTarget.candidateResourcesDirPaths,
+                    ) != null
+                }
+            targetsWithIndexHtml.forEach { failIfPwaAssetsConflict(target = it) }
+            targetsWithIndexHtml.forEach { setUpWebPage(target = it) }
         }
+
+        createMissingWorkboxInputs()
     }
 
-    private fun ensureNecessaryHtmlTagsIn(indexHtmlFile: File) {
+    private fun setUpWebPage(target: WebTarget) {
+        deployRegistrationScriptIfMissing(target = target)
+        deployManifestAndIconsIfMissing(target = target)
+
+        val indexHtmlFile = indexHtmlDir(target = target).resolve("index.html")
         val original = indexHtmlFile.readText(Charsets.UTF_8)
         val updated = ensureNecessaryHtmlTags(original)
-
         if (updated != original) {
             indexHtmlFile.writeText(updated, Charsets.UTF_8)
         }
     }
+
+    private fun createMissingWorkboxInputs() {
+        listOfNotNull(serviceWorkerSourcePath.orNull, workboxConfigPath.get()).forEach { workboxInputPath ->
+            val workboxInputFile = projectDirectory.get().asFile.resolve(workboxInputPath)
+            copyBundledFileIfMissing(fileName = workboxInputFile.name, destDir = workboxInputFile.parentFile)
+        }
+    }
+
+    private fun failIfPwaAssetsConflict(target: WebTarget) {
+        val conflicts =
+            findPwaAssetConflicts(
+                projectDir = projectDirectory.get().asFile,
+                candidateDirPaths = target.candidateResourcesDirPaths,
+                bundledAssets = bundledPwaAssets(),
+            )
+        if (conflicts.isNotEmpty()) {
+            throw GradleException(pwaAssetConflictMessage(conflicts))
+        }
+    }
+
+    private fun deployRegistrationScriptIfMissing(target: WebTarget) {
+        deployDir(fileName = "registerServiceWorker.js", target = target)?.let { destDir ->
+            copyBundledFileIfMissing(fileName = "registerServiceWorker.js", destDir = destDir)
+        }
+    }
+
+    private fun deployManifestAndIconsIfMissing(target: WebTarget) {
+        deployDir(fileName = "manifest.json", target = target)?.let { destDir ->
+            if (candidateDirs(target = target).none { it.resolve("icons").exists() }) {
+                unzipBundledArchiveIfMissing(
+                    archiveFileName = "icons.zip",
+                    targetDirName = "icons",
+                    destDir = destDir,
+                )
+            }
+            copyBundledFileIfMissing(fileName = "manifest.json", destDir = destDir)
+        }
+    }
+
+    private fun deployDir(
+        fileName: String,
+        target: WebTarget,
+    ): File? {
+        val projectDir = projectDirectory.get().asFile
+        return when {
+            candidateDirs(target = target).any { it.resolve(fileName).exists() } -> {
+                null
+            }
+
+            projectDir.resolve(target.sibling.ownResourcesDirPath).resolve(fileName).exists() -> {
+                projectDir.resolve(target.ownResourcesDirPath)
+            }
+
+            else -> {
+                indexHtmlDir(target = target)
+            }
+        }
+    }
+
+    private fun indexHtmlDir(target: WebTarget): File {
+        val projectDir = projectDirectory.get().asFile
+        return projectDir.resolve(
+            resolveTargetResourcesDirPath(
+                projectDir = projectDir,
+                candidateDirPaths = target.candidateResourcesDirPaths,
+            ),
+        )
+    }
+
+    private fun candidateDirs(target: WebTarget): List<File> =
+        target.candidateResourcesDirPaths.map { projectDirectory.get().asFile.resolve(it) }
 }

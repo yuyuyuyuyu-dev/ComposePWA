@@ -4,7 +4,6 @@ import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.api.Task
 import org.gradle.api.provider.Provider
-import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 
 @Suppress("unused")
 class ComposePwa : Plugin<Project> {
@@ -15,14 +14,18 @@ class ComposePwa : Plugin<Project> {
         extension.workboxMode.convention(WorkboxMode.GenerateSW)
 
         WebTarget.entries.forEach { target ->
-            registerInitComposePwaTask(project, target)
+            registerInitComposePwaTask(project = project, target = target, workboxMode = extension.workboxMode)
             registerPwaBuildTasks(project = project, pwaBuild = target.pwaBuild, workboxMode = extension.workboxMode)
-            project.tasks.named(target.initWorkboxConfigTaskName, InitWorkboxConfig::class.java).configure { task ->
-                task.oldWorkboxConfigFileName.set(extension.workboxMode.map(target::oldWorkboxConfigFileName))
+            project.tasks.named(target.initWorkboxConfigTaskName).configure { task ->
+                task.dependsOn(target.initTaskName)
             }
 
             project.tasks.matching { it.name == target.browserDistributionTaskName }.configureEach { task ->
                 task.dependsOn(target.initTaskName, target.initWorkboxConfigTaskName)
+            }
+
+            project.tasks.matching { it.name == target.processResourcesTaskName }.configureEach { task ->
+                task.mustRunAfter(WebTarget.entries.map { it.initTaskName })
             }
         }
 
@@ -37,22 +40,27 @@ class ComposePwa : Plugin<Project> {
         project.tasks.named(WebTarget.Js.buildAsPwaTaskName).configure { task ->
             task.mustRunAfter(WebTarget.Wasm.buildAsPwaTaskName, WebTarget.Wasm.copyWorkboxLibrariesTaskName)
         }
-
-        registerInitTasksAsResources(project)
     }
 
     private fun registerInitComposePwaTask(
         project: Project,
         target: WebTarget,
+        workboxMode: Provider<WorkboxMode>,
     ) {
         project.tasks.register(target.initTaskName, InitComposePwa::class.java) { task ->
             task.group = COMPOSE_PWA_TASK_GROUP
             task.description =
-                "Deploys the ${target.name} target's PWA assets and tags its index.html."
+                "Prepares the project for building the ${target.name} target as a PWA."
             task.projectDirectory.set(project.layout.projectDirectory)
-            task.candidateResourcesDirPaths.set(target.candidateResourcesDirPaths)
-            task.ownResourcesDirPath.set(target.ownResourcesDirPath)
-            task.siblingResourcesDirPath.set(target.sibling.ownResourcesDirPath)
+            task.webTargetName.set(target.name)
+            task.declaredWebTargetNames.set(
+                project.provider {
+                    WebTarget.entries.filter { it.browserDistributionTaskName in project.tasks.names }.map { it.name }
+                },
+            )
+            task.workboxConfigPath.set(workboxMode.map { it.workboxConfigPath })
+            task.serviceWorkerSourcePath.set(workboxMode.map { it.serviceWorkerSourcePath })
+            task.oldWorkboxConfigFileName.set(workboxMode.map(target::oldWorkboxConfigFileName))
         }
     }
 
@@ -89,16 +97,6 @@ class ComposePwa : Plugin<Project> {
                     .map { it.outputs.files.asFileTree },
             ).withPropertyName("compatibilityDistribution")
             .skipWhenEmpty()
-    }
-
-    private fun registerInitTasksAsResources(project: Project) {
-        project.extensions.configure(KotlinMultiplatformExtension::class.java) { kmpExt ->
-            WebTarget.entries.forEach { target ->
-                kmpExt.sourceSets.matching { it.name == target.targetSourceSetName }.configureEach { sourceSet ->
-                    sourceSet.resources.srcDirs(project.tasks.named(target.initTaskName))
-                }
-            }
-        }
     }
 
     private companion object {
