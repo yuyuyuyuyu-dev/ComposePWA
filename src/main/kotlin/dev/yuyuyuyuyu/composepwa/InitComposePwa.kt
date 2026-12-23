@@ -50,7 +50,6 @@ abstract class InitComposePwa : DefaultTask() {
 
         if (projectDir.resolve(WORKBOX_INPUTS_DIR_PATH).exists()) {
             failIfPwaAssetsConflict(target = target)
-            restoreAssetsLoadedByIndexHtml(target = target)
         } else {
             val targetsWithIndexHtml =
                 declaredWebTargetNames.get().map(WebTarget::valueOf).filter { declaredTarget ->
@@ -76,12 +75,6 @@ abstract class InitComposePwa : DefaultTask() {
         if (updated != original) {
             indexHtmlFile.writeText(updated, Charsets.UTF_8)
         }
-    }
-
-    private fun restoreAssetsLoadedByIndexHtml(target: WebTarget) {
-        val indexHtml = indexHtmlDir(target = target).resolve("index.html").readText(Charsets.UTF_8)
-        if (loadsDefaultRegistrationScript(html = indexHtml)) deployRegistrationScriptIfMissing(target = target)
-        if (loadsDefaultManifest(html = indexHtml)) deployManifestAndIconsIfMissing(target = target)
     }
 
     private fun createMissingWorkboxInputs() {

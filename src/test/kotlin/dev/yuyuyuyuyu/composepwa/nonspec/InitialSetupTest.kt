@@ -4,6 +4,8 @@ import dev.yuyuyuyuyu.composepwa.nonspec.support.NonSpecWebApp
 import dev.yuyuyuyuyu.composepwa.spec.support.INDEX_HTML
 import dev.yuyuyuyuyu.composepwa.spec.support.WebApp
 import org.junit.jupiter.api.io.TempDir
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.ValueSource
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertContains
@@ -68,7 +70,7 @@ class InitialSetupTest {
     }
 
     @Test
-    fun `should create deleted assets again while index html still loads them`() {
+    fun `should not create deleted assets again even if index html still loads them`() {
         // Arrange
         val webApp = WebApp.create(projectDir = projectDir)
         webApp.writeIndexHtml(sourceSetName = "webMain")
@@ -82,9 +84,7 @@ class InitialSetupTest {
         webApp.runTasks("wasmJsBrowserDistribution")
 
         // Assert
-        listOf("registerServiceWorker.js", "manifest.json", "icons/icon-192x192.png").forEach { relativePath ->
-            assertTrue(actual = resources.resolve(relativePath).isFile, message = relativePath)
-        }
+        assertEquals(expected = listOf("index.html"), actual = resources.list()?.toList())
     }
 
     @Test
@@ -130,22 +130,22 @@ class InitialSetupTest {
         assertFalse(actual = projectDir.resolve("src/jsMain").exists())
     }
 
-    @Test
-    fun `should finish the setup without a distribution build`() {
+    @ParameterizedTest(name = "should not set up the project in {0}")
+    @ValueSource(
+        strings = ["wasmJsBrowserDevelopmentExecutableDistribution", "jsBrowserDevelopmentExecutableDistribution"],
+    )
+    fun `should not set up the project in a development build`(taskName: String) {
         // Arrange
         val webApp = WebApp.create(projectDir = projectDir)
         webApp.writeIndexHtml(sourceSetName = "webMain")
-        webApp.runTasks("wasmJsProcessResources")
-        assertTrue(actual = projectDir.resolve("compose-pwa/workbox-config.cjs").isFile)
-        webApp.writeIndexHtml(sourceSetName = "webMain")
 
         // Act
-        webApp.runTasks("wasmJsProcessResources")
+        webApp.runTasks(taskName)
 
         // Assert
-        assertEquals(
-            expected = INDEX_HTML,
-            actual = webApp.resourcesDir(sourceSetName = "webMain").resolve("index.html").readText(),
-        )
+        val resources = webApp.resourcesDir(sourceSetName = "webMain")
+        assertEquals(expected = INDEX_HTML, actual = resources.resolve("index.html").readText())
+        assertEquals(expected = listOf("index.html"), actual = resources.list()?.toList())
+        assertFalse(actual = projectDir.resolve("compose-pwa").exists())
     }
 }

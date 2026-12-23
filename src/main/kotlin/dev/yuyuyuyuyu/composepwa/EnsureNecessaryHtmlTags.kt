@@ -15,16 +15,6 @@ internal fun ensureNecessaryHtmlTags(html: String): String {
     return html.substring(0, lineStart) + insertion + html.substring(lineStart)
 }
 
-internal fun loadsDefaultRegistrationScript(html: String): Boolean {
-    val registrationScriptTag = Jsoup.parse(html).selectFirst("script[src=registerServiceWorker.js]")
-    return registrationScriptTag != null
-}
-
-internal fun loadsDefaultManifest(html: String): Boolean {
-    val manifestTag = Jsoup.parse(html).selectFirst("link[rel=manifest][href=manifest.json]")
-    return manifestTag != null
-}
-
 private fun missingNecessaryHeadTags(html: String): List<String> {
     val head = Jsoup.parse(html).head()
     return buildList {

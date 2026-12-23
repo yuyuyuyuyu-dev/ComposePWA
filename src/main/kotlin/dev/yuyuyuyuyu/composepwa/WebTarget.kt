@@ -21,6 +21,7 @@ internal enum class WebTarget(
     val initWorkboxConfigTaskName: String = "initWorkboxConfigFor$name"
     val buildAsPwaTaskName: String = "build${name}AsPwa"
     val copyWorkboxLibrariesTaskName: String = "copyWorkboxLibrariesFor$name"
+    val processResourcesTaskName: String = "${targetName}ProcessResources"
     val browserDistributionTaskName: String = "${targetName}BrowserDistribution"
 
     val pwaBuild: PwaBuild

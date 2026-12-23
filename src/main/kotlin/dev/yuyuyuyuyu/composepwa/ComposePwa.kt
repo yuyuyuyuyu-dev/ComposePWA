@@ -4,7 +4,6 @@ import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.api.Task
 import org.gradle.api.provider.Provider
-import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 
 @Suppress("unused")
 class ComposePwa : Plugin<Project> {
@@ -24,6 +23,10 @@ class ComposePwa : Plugin<Project> {
             project.tasks.matching { it.name == target.browserDistributionTaskName }.configureEach { task ->
                 task.dependsOn(target.initTaskName, target.initWorkboxConfigTaskName)
             }
+
+            project.tasks.matching { it.name == target.processResourcesTaskName }.configureEach { task ->
+                task.mustRunAfter(WebTarget.entries.map { it.initTaskName })
+            }
         }
 
         registerCompatibilityTasks(project = project, workboxMode = extension.workboxMode)
@@ -37,8 +40,6 @@ class ComposePwa : Plugin<Project> {
         project.tasks.named(WebTarget.Js.buildAsPwaTaskName).configure { task ->
             task.mustRunAfter(WebTarget.Wasm.buildAsPwaTaskName, WebTarget.Wasm.copyWorkboxLibrariesTaskName)
         }
-
-        registerInitTasksAsResources(project)
     }
 
     private fun registerInitComposePwaTask(
@@ -49,7 +50,7 @@ class ComposePwa : Plugin<Project> {
         project.tasks.register(target.initTaskName, InitComposePwa::class.java) { task ->
             task.group = COMPOSE_PWA_TASK_GROUP
             task.description =
-                "Sets up the project as a PWA, and restores the ${target.name} target's missing PWA files."
+                "Prepares the project for building the ${target.name} target as a PWA."
             task.projectDirectory.set(project.layout.projectDirectory)
             task.webTargetName.set(target.name)
             task.declaredWebTargetNames.set(
@@ -96,16 +97,6 @@ class ComposePwa : Plugin<Project> {
                     .map { it.outputs.files.asFileTree },
             ).withPropertyName("compatibilityDistribution")
             .skipWhenEmpty()
-    }
-
-    private fun registerInitTasksAsResources(project: Project) {
-        project.extensions.configure(KotlinMultiplatformExtension::class.java) { kmpExt ->
-            WebTarget.entries.forEach { target ->
-                kmpExt.sourceSets.matching { it.name == target.targetSourceSetName }.configureEach { sourceSet ->
-                    sourceSet.resources.srcDirs(project.tasks.named(target.initTaskName))
-                }
-            }
-        }
     }
 
     private companion object {
