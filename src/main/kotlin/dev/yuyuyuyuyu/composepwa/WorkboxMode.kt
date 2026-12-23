@@ -1,6 +1,6 @@
 package dev.yuyuyuyuyu.composepwa
 
-private const val WORKBOX_INPUTS_DIR_PATH = "compose-pwa"
+internal const val WORKBOX_INPUTS_DIR_PATH = "compose-pwa"
 
 enum class WorkboxMode(
     internal val command: String,

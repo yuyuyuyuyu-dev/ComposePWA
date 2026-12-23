@@ -15,10 +15,10 @@ class ComposePwa : Plugin<Project> {
         extension.workboxMode.convention(WorkboxMode.GenerateSW)
 
         WebTarget.entries.forEach { target ->
-            registerInitComposePwaTask(project, target)
+            registerInitComposePwaTask(project = project, target = target, workboxMode = extension.workboxMode)
             registerPwaBuildTasks(project = project, pwaBuild = target.pwaBuild, workboxMode = extension.workboxMode)
-            project.tasks.named(target.initWorkboxConfigTaskName, InitWorkboxConfig::class.java).configure { task ->
-                task.oldWorkboxConfigFileName.set(extension.workboxMode.map(target::oldWorkboxConfigFileName))
+            project.tasks.named(target.initWorkboxConfigTaskName).configure { task ->
+                task.dependsOn(target.initTaskName)
             }
 
             project.tasks.matching { it.name == target.browserDistributionTaskName }.configureEach { task ->
@@ -44,15 +44,22 @@ class ComposePwa : Plugin<Project> {
     private fun registerInitComposePwaTask(
         project: Project,
         target: WebTarget,
+        workboxMode: Provider<WorkboxMode>,
     ) {
         project.tasks.register(target.initTaskName, InitComposePwa::class.java) { task ->
             task.group = COMPOSE_PWA_TASK_GROUP
             task.description =
-                "Deploys the ${target.name} target's PWA assets and tags its index.html."
+                "Sets up the project as a PWA, and restores the ${target.name} target's missing PWA files."
             task.projectDirectory.set(project.layout.projectDirectory)
-            task.candidateResourcesDirPaths.set(target.candidateResourcesDirPaths)
-            task.ownResourcesDirPath.set(target.ownResourcesDirPath)
-            task.siblingResourcesDirPath.set(target.sibling.ownResourcesDirPath)
+            task.webTargetName.set(target.name)
+            task.declaredWebTargetNames.set(
+                project.provider {
+                    WebTarget.entries.filter { it.browserDistributionTaskName in project.tasks.names }.map { it.name }
+                },
+            )
+            task.workboxConfigPath.set(workboxMode.map { it.workboxConfigPath })
+            task.serviceWorkerSourcePath.set(workboxMode.map { it.serviceWorkerSourcePath })
+            task.oldWorkboxConfigFileName.set(workboxMode.map(target::oldWorkboxConfigFileName))
         }
     }
 
