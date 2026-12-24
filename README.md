@@ -1,17 +1,10 @@
 # ComposePWA
 
-[![Gradle Plugin Portal](https://img.shields.io/gradle-plugin-portal/v/dev.yuyuyuyuyu.composepwa?label=Gradle%20Plugin%20Portal)](https://plugins.gradle.org/plugin/dev.yuyuyuyuyu.composepwa)
-[![License](https://img.shields.io/github/license/yuyuyuyuyu-dev/ComposePWA)](LICENSE)
-[![Publish](https://github.com/yuyuyuyuyu-dev/ComposePWA/actions/workflows/publish.yml/badge.svg)](https://github.com/yuyuyuyuyu-dev/ComposePWA/actions/workflows/publish.yml)
 [![CI](https://github.com/yuyuyuyuyu-dev/ComposePWA/actions/workflows/ci.yml/badge.svg)](https://github.com/yuyuyuyuyu-dev/ComposePWA/actions/workflows/ci.yml)
-[![Deploy to GitHub Pages as PWA](https://github.com/yuyuyuyuyu-dev/ComposePWA/actions/workflows/deploy-to-github-pages-as-pwa.yml/badge.svg)](https://github.com/yuyuyuyuyu-dev/ComposePWA/actions/workflows/deploy-to-github-pages-as-pwa.yml)
-[![Last commit](https://img.shields.io/github/last-commit/yuyuyuyuyu-dev/ComposePWA)](https://github.com/yuyuyuyuyu-dev/ComposePWA/commits/main)
-[![Renovate](https://img.shields.io/badge/Renovate-enabled-brightgreen?logo=renovate)](renovate.json)
-[![Checked with detekt](https://img.shields.io/badge/checked_with-detekt-7F52FF?logo=kotlin&logoColor=white)](https://detekt.dev)
-[![Checked with ktlint](https://img.shields.io/badge/checked_with-ktlint-7F52FF?logo=kotlin&logoColor=white)](https://ktlint.github.io/)
-[![Checked with Biome](https://img.shields.io/badge/checked_with-Biome-60A5FA?logo=biome&logoColor=white)](https://biomejs.dev)
-[![Checked with Prettier](https://img.shields.io/badge/checked_with-Prettier-F7B93E?logo=prettier&logoColor=white)](https://prettier.io)
-[![Checked with ESLint](https://img.shields.io/badge/checked_with-ESLint-4B32C3?logo=eslint&logoColor=white)](https://eslint.org)
+[![Gradle Plugin Portal](https://img.shields.io/gradle-plugin-portal/v/dev.yuyuyuyuyu.composepwa?label=Gradle%20Plugin%20Portal)](https://plugins.gradle.org/plugin/dev.yuyuyuyuyu.composepwa)
+[![Release date](https://img.shields.io/github/release-date/yuyuyuyuyu-dev/ComposePWA)](https://github.com/yuyuyuyuyu-dev/ComposePWA/releases/latest)
+[![Example app deploy](https://img.shields.io/github/actions/workflow/status/yuyuyuyuyu-dev/ComposePWA/deploy-to-github-pages-as-pwa.yml?branch=main&label=example%20app%20deploy)](https://compose-pwa-example.yuyuyuyuyu.dev)
+[![License](https://img.shields.io/github/license/yuyuyuyuyu-dev/ComposePWA)](LICENSE)
 <a href="https://jetc.dev/issues/273.html"><img src="https://img.shields.io/badge/As_Seen_In-jetc.dev_Newsletter_Issue_%23273-blue?logo=Jetpack+Compose&amp;logoColor=white" alt="As Seen In - jetc.dev Newsletter Issue #273"></a>
 
 A Gradle plugin that builds your Compose Multiplatform web app as a progressive web app (PWA).
