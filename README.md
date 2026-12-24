@@ -1,9 +1,9 @@
 # ComposePWA
 
+[![CI](https://github.com/yuyuyuyuyu-dev/ComposePWA/actions/workflows/ci.yml/badge.svg)](https://github.com/yuyuyuyuyu-dev/ComposePWA/actions/workflows/ci.yml)
 [![Gradle Plugin Portal](https://img.shields.io/gradle-plugin-portal/v/dev.yuyuyuyuyu.composepwa?label=Gradle%20Plugin%20Portal)](https://plugins.gradle.org/plugin/dev.yuyuyuyuyu.composepwa)
 [![Release date](https://img.shields.io/github/release-date/yuyuyuyuyu-dev/ComposePWA)](https://github.com/yuyuyuyuyu-dev/ComposePWA/releases/latest)
 [![License](https://img.shields.io/github/license/yuyuyuyuyu-dev/ComposePWA)](LICENSE)
-[![CI](https://img.shields.io/github/actions/workflow/status/yuyuyuyuyu-dev/ComposePWA/ci.yml?branch=main&label=CI)](https://github.com/yuyuyuyuyu-dev/ComposePWA/actions/workflows/ci.yml)
 [![Example app deploy](https://img.shields.io/github/actions/workflow/status/yuyuyuyuyu-dev/ComposePWA/deploy-to-github-pages-as-pwa.yml?branch=main&label=example%20app%20deploy)](https://compose-pwa-example.yuyuyuyuyu.dev)
 <a href="https://jetc.dev/issues/273.html"><img src="https://img.shields.io/badge/As_Seen_In-jetc.dev_Newsletter_Issue_%23273-blue?logo=Jetpack+Compose&amp;logoColor=white" alt="As Seen In - jetc.dev Newsletter Issue #273"></a>
 
