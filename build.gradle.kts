@@ -1,4 +1,5 @@
 import com.vanniktech.maven.publish.GradlePublishPlugin
+import org.gradle.api.tasks.testing.logging.TestExceptionFormat
 
 plugins {
     alias(libs.plugins.kotlinJvm)
@@ -85,6 +86,9 @@ val installChromiumForTests by tasks.registering(JavaExec::class) {
 
 tasks.test {
     useJUnitPlatform()
+    testLogging {
+        exceptionFormat = TestExceptionFormat.FULL
+    }
     maxParallelForks = (Runtime.getRuntime().availableProcessors() / 4).coerceAtLeast(1)
     dependsOn("publishAllPublicationsToPluginUnderTestRepository", installChromiumForTests)
     environment("PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD", "1")
