@@ -61,6 +61,15 @@ open class Chromium protected constructor() : AutoCloseable {
 
     fun cacheNames(): List<String> = (page.evaluate("() => caches.keys()") as List<*>).map { it as String }
 
+    fun hasCached(relativeUrl: String): Boolean =
+        page.evaluate(
+            """
+            async (relativeUrl) =>
+              (await caches.match(relativeUrl, { ignoreSearch: true })) !== undefined
+            """.trimIndent(),
+            relativeUrl,
+        ) as Boolean
+
     fun goOffline() {
         browser.setOffline(true)
     }

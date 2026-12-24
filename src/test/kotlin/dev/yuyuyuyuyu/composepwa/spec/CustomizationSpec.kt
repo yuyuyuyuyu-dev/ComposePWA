@@ -166,7 +166,7 @@ class CustomizationSpec {
     }
 
     @Test
-    fun `should build the service worker as customized in its template in injectManifest mode`() {
+    fun `should build the service worker as customized in the files the plugin created in injectManifest mode`() {
         // Arrange
         val webApp = WebApp.create(projectDir = projectDir, usesInjectManifest = true)
         webApp.writeIndexHtml(sourceSetName = "webMain")
@@ -180,6 +180,12 @@ class CustomizationSpec {
                 workbox.core.setCacheNameDetails({ prefix: "customized-pwa" });
                 """.trimIndent(),
         )
+        webApp.write(relativePath = "src/webMain/resources/notes.txt", content = "notes\n")
+        webApp.replaceText(
+            relativePath = "compose-pwa/workbox-inject-manifest-config.cjs",
+            oldText = """"**/*.{html,""",
+            newText = """"**/*.{txt,html,""",
+        )
 
         // Act
         webApp.runTasks("wasmJsBrowserDistribution")
@@ -192,6 +198,10 @@ class CustomizationSpec {
                 assertTrue(
                     actual = chromium.cacheNames().any { it.startsWith("customized-pwa-") },
                     message = "the service worker does not use the customized cache name prefix",
+                )
+                assertTrue(
+                    actual = chromium.hasCached(relativeUrl = "notes.txt"),
+                    message = "the service worker does not cache the file type added in the Workbox config",
                 )
             }
         }
