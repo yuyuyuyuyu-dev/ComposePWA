@@ -94,6 +94,10 @@ On the first build, the plugin creates these files when your project is missing 
 
 To customize your PWA, edit `compose-pwa/workbox-config.cjs`, `manifest.json`, `register-service-worker.js`, or `icons/*`.
 
+To use the service worker that the plugin outputs, the JavaScript that runs in `index.html` must register `service-worker.js`, which is next to `index.html` in the build output.
+By default, `register-service-worker.js` does this.
+A relative path to `service-worker.js` starts from `index.html`, not from the script.
+
 To start over, delete `compose-pwa`, `manifest.json`, `register-service-worker.js`, and `icons`, remove the tags that load them from `index.html`, and build again.
 
 To build the service worker with Workbox's `injectManifest` mode instead of `generateSW`, add this to `build.gradle.kts`:
