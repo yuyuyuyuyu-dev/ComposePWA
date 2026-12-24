@@ -1,5 +1,13 @@
 {
 	"$schema": "https://docs.renovatebot.com/renovate-schema.json",
 	"extends": ["github>yuyuyuyuyu-dev/repo-config"],
-	"ignorePaths": ["test-projects/**", "example/gradle/libs.versions.toml"]
+	"ignorePaths": ["test-projects/**", "example/gradle/libs.versions.toml"],
+	"customManagers": [
+		{
+			"customType": "regex",
+			"managerFilePatterns": ["src/main/kotlin/**/*.kt"],
+			"matchStrings": ["\"(?<depName>workbox-cli)@(?<currentValue>[^\"]+)\""],
+			"datasourceTemplate": "npm"
+		}
+	]
 }
