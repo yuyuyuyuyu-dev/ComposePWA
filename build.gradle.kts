@@ -96,7 +96,11 @@ tasks.test {
     systemProperty("composePwa.version", version.toString())
     systemProperty("composePwa.npmToolingDirectory", rootDir.absolutePath)
     systemProperty("composePwa.testKitRoot", temporaryDir.resolve("test-kits").absolutePath)
-    inputs.files(rootDir.resolve("package-lock.json"), rootDir.resolve("eslint.config.mjs"))
+    inputs.files(
+        rootDir.resolve("package-lock.json"),
+        rootDir.resolve("eslint.config.mjs"),
+        rootDir.resolve("renovate.json"),
+    )
 }
 
 mavenPublishing {
