@@ -63,6 +63,38 @@ jobs:
       - name: Lint workflows with actionlint
         uses: raven-actions/actionlint@v2
 
+  renovate:
+    name: Renovate finds the Workbox CLI version
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Clone Repository
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "26"
+
+      - name: List the versions Renovate finds in the Kotlin code
+        env:
+          RENOVATE_GITHUB_COM_TOKEN: ${{ github.token }}
+        run: >-
+          npx --yes --package renovate --
+          renovate
+          --platform=local
+          --dry-run=extract
+          --enabled-managers=custom.regex
+          --report-type=file
+          --report-path="$RUNNER_TEMP/renovate-report.json"
+
+      - name: Assert that the Workbox CLI version is among them
+        run: >-
+          jq --exit-status
+          'any(.. | objects; .depName == "workbox-cli" and .currentValue != null)'
+          "$RUNNER_TEMP/renovate-report.json"
+
   test:
     name: Tests (${{ matrix.package }})
     runs-on: ubuntu-latest
