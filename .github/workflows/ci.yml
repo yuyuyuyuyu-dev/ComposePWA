@@ -91,6 +91,8 @@ jobs:
         run: npm ci
 
       - name: Run the tests
+        env:
+          RENOVATE_GITHUB_COM_TOKEN: ${{ github.token }}
         run: ./gradlew test --tests 'dev.yuyuyuyuyu.composepwa.${{ matrix.package }}.*'
 
   test-no-unexpected-changes:

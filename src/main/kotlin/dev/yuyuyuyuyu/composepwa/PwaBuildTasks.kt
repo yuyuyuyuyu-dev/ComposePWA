@@ -7,6 +7,7 @@ import org.gradle.api.file.RegularFile
 import org.gradle.api.provider.Provider
 
 internal const val COMPOSE_PWA_TASK_GROUP = "ComposePWA"
+internal const val PINNED_WORKBOX_CLI = "workbox-cli@7.4.1"
 private const val EMPTY_NPM_PREFIX_DIR_PATH = "composepwa/empty-npm-prefix"
 private const val COPIED_WORKBOX_LIBRARIES_DIR_PATH = "composepwa/workbox-libraries"
 private const val GENERATED_WORKBOX_CONFIG_DIR_PATH = "composepwa/workbox-config"
@@ -60,7 +61,7 @@ private fun registerBuildAsPwaTask(
                     "--prefix",
                     emptyNpmPrefixDir.get().asFile.absolutePath,
                     "--",
-                    "workbox-cli",
+                    PINNED_WORKBOX_CLI,
                     mode.command,
                     generatedWorkboxConfigFile.get().asFile.absolutePath,
                 )
@@ -101,7 +102,7 @@ private fun registerCopyWorkboxLibrariesTask(
                     "--prefix",
                     prefixDir.asFile.absolutePath,
                     "--",
-                    "workbox-cli",
+                    PINNED_WORKBOX_CLI,
                     "copyLibraries",
                     librariesParentDir.asFile.absolutePath,
                 )
