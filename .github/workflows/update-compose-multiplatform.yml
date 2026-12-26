@@ -12,7 +12,7 @@ jobs:
     name: Update Compose Multiplatform
     permissions:
       contents: read
-    uses: yuyuyuyuyu-dev/update-compose-multiplatform/.github/workflows/update-compose-multiplatform.yml@main
+    uses: yuyuyuyuyu-dev/update-compose-multiplatform/.github/workflows/update-compose-multiplatform.yml@v1.0.0-rc01
     with:
       app-client-id: ${{ vars.PR_BOT_CLIENT_ID }}
       auto-merge: squash
