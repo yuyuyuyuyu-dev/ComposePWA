@@ -38,7 +38,7 @@ gradlePlugin {
             displayName = "ComposePWA"
             description =
                 "This Gradle plugin provides a Gradle Task, that build your Compose Multiplatform Web App as a PWA."
-            tags = listOf("compose multiplatform", "web", "pwa")
+            tags = listOf("compose-multiplatform", "web", "pwa")
             implementationClass = "dev.yuyuyuyuyu.composepwa.ComposePwa"
         }
     }
